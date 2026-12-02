@@ -11,6 +11,9 @@ import kotlinx.coroutines.launch
 import pe.edu.upn.reciclatru.data.remote.toUserMessage
 import pe.edu.upn.reciclatru.domain.usecase.explore.GetMyAcceptancesUseCase
 import pe.edu.upn.reciclatru.model.explore.AcceptancesTab
+import pe.edu.upn.reciclatru.model.explore.MyAcceptancesPage
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -52,6 +55,7 @@ class MyAcceptancesViewModel @Inject constructor(
                         error = null,
                     )
                 }
+                showSavedNotice(page)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
@@ -118,12 +122,18 @@ class MyAcceptancesViewModel @Inject constructor(
                 updateTab(tab) {
                     it.copy(loaded = true, loading = false, acceptances = page.items, nextCursor = page.nextCursor)
                 }
+                showSavedNotice(page)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
                 updateTab(tab) { it.copy(loading = false, error = error.toUserMessage()) }
             }
         }
+    }
+
+    private fun showSavedNotice(page: MyAcceptancesPage) {
+        val savedAt = page.savedAt ?: return
+        _uiState.update { it.copy(message = "$SavedNoticePrefix ${SavedAtFormatter.format(savedAt)}.") }
     }
 
     private fun updateTab(tab: AcceptancesTab, transform: (AcceptancesTabState) -> AcceptancesTabState) {
@@ -133,5 +143,11 @@ class MyAcceptancesViewModel @Inject constructor(
                 AcceptancesTab.History -> state.copy(history = transform(state.history))
             }
         }
+    }
+
+    private companion object {
+        const val SavedNoticePrefix = "Sin conexión. Te mostramos tus aceptaciones guardadas el"
+        val SavedAtFormatter: DateTimeFormatter =
+            DateTimeFormatter.ofPattern("dd/MM 'a las' HH:mm").withZone(ZoneId.systemDefault())
     }
 }

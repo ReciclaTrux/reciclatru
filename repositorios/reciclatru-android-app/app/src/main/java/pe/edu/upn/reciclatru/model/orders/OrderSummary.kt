@@ -18,4 +18,5 @@ data class OrderSummary(
 data class OrdersPage(
     val items: List<OrderSummary>,
     val nextCursor: String?,
+    val savedAt: Instant? = null,
 )

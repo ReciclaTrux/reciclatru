@@ -23,6 +23,7 @@ import pe.edu.upn.reciclatru.model.orders.OrderStatus
 import pe.edu.upn.reciclatru.model.orders.OrderSummary
 import pe.edu.upn.reciclatru.model.orders.OrdersPage
 import pe.edu.upn.reciclatru.model.orders.OrdersTab
+import java.time.Instant
 
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,6 +45,19 @@ class MyOrdersViewModelTest {
         assertFalse(state.current.loading)
         assertEquals(listOf("a1", "a2"), state.current.orders.map { it.id })
         assertEquals(listOf(OrdersTab.Active to null), repository.calls)
+    }
+
+    @Test
+    fun `sin conexion muestra los pedidos guardados con su fecha`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakeOrdersRepository(savedAt = Instant.parse("2026-11-30T17:46:00Z"))
+        val viewModel = MyOrdersViewModel(GetMyOrdersUseCase(repository), FakePendingPhotosStore())
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("a1", "a2"), state.current.orders.map { it.id })
+        assertNull(state.current.error)
+        assertTrue(state.message.orEmpty().startsWith("Sin conexión. Te mostramos tus pedidos guardados el"))
     }
 
     @Test
@@ -180,6 +194,7 @@ class MyOrdersViewModelTest {
         private val active: List<OrderSummary> = listOf(summary("a1"), summary("a2")),
         private val activeCursor: String? = null,
         var error: Exception? = null,
+        var savedAt: Instant? = null,
     ) : OrdersRepository {
         override suspend fun updateOrder(id: String, items: List<OrderItem>): Order =
             error("No se usa en este test")
@@ -200,7 +215,7 @@ class MyOrdersViewModelTest {
             error?.let { throw it }
             return when {
                 tab == OrdersTab.History -> OrdersPage(listOf(summary("h1", OrderStatus.Collected)), null)
-                cursor == null -> OrdersPage(active, activeCursor)
+                cursor == null -> OrdersPage(active, activeCursor, savedAt)
                 else -> OrdersPage(listOf(summary("a3")), null)
             }
         }

@@ -13,6 +13,7 @@ import org.junit.Test
 import pe.edu.upn.reciclatru.MainDispatcherRule
 import pe.edu.upn.reciclatru.data.remote.NetworkErrorKind
 import pe.edu.upn.reciclatru.data.remote.NetworkException
+import pe.edu.upn.reciclatru.domain.repository.orders.OrderDraftStore
 import pe.edu.upn.reciclatru.domain.repository.orders.OrdersRepository
 import pe.edu.upn.reciclatru.domain.repository.orders.PendingPhotosStore
 import pe.edu.upn.reciclatru.domain.repository.profile.UserProfileRepository
@@ -21,6 +22,7 @@ import pe.edu.upn.reciclatru.domain.usecase.orders.UploadOrderPhotosUseCase
 import pe.edu.upn.reciclatru.domain.usecase.profile.GetProfileUseCase
 import pe.edu.upn.reciclatru.model.orders.Order
 import pe.edu.upn.reciclatru.model.orders.OrderAcceptance
+import pe.edu.upn.reciclatru.model.orders.OrderDraftItem
 import pe.edu.upn.reciclatru.model.orders.OrderItem
 import pe.edu.upn.reciclatru.model.orders.OrderPhoto
 import pe.edu.upn.reciclatru.model.orders.OrderStatus
@@ -290,14 +292,57 @@ class CreateOrderViewModelTest {
             assertEquals(listOf("foto-2"), pendingPhotos.get("0f8a3c52"))
         }
 
+    @Test
+    fun `recupera el borrador guardado al abrir la pantalla`() = runTest(mainDispatcherRule.testDispatcher) {
+        val draftStore = FakeOrderDraftStore(
+            listOf(OrderDraftItem("Botellas de plástico", "2.5"), OrderDraftItem("Cartón", "12")),
+        )
+        val viewModel = createViewModel(draftStore = draftStore)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("Botellas de plástico", "Cartón"), state.items.map { it.description })
+        assertEquals("14.5 kg", state.totalWeightLabel)
+    }
+
+    @Test
+    fun `guarda el borrador mientras se escriben los materiales`() = runTest(mainDispatcherRule.testDispatcher) {
+        val draftStore = FakeOrderDraftStore()
+        val viewModel = createViewModel(draftStore = draftStore)
+        advanceUntilIdle()
+
+        viewModel.fillFirstItem("Latas", "3")
+        advanceUntilIdle()
+
+        assertEquals(listOf(OrderDraftItem("Latas", "3")), draftStore.items)
+    }
+
+    @Test
+    fun `al publicar se borra el borrador`() = runTest(mainDispatcherRule.testDispatcher) {
+        val draftStore = FakeOrderDraftStore()
+        val viewModel = createViewModel(draftStore = draftStore)
+        advanceUntilIdle()
+        viewModel.fillFirstItem("Latas", "3")
+        advanceUntilIdle()
+
+        viewModel.onPublish()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.published)
+        assertEquals(1, draftStore.clearCalls)
+        assertTrue(draftStore.items.isEmpty())
+    }
+
     private fun createViewModel(
         orders: OrdersRepository = FakeOrdersRepository(),
         profiles: UserProfileRepository = FakeUserProfileRepository(),
         pendingPhotos: PendingPhotosStore = FakePendingPhotosStore(),
+        draftStore: OrderDraftStore = FakeOrderDraftStore(),
     ) = CreateOrderViewModel(
         createOrder = CreateOrderUseCase(orders),
         getProfile = GetProfileUseCase(profiles),
         uploadPhotos = UploadOrderPhotosUseCase(orders, pendingPhotos),
+        draftStore = draftStore,
     )
 
     private fun CreateOrderViewModel.fillFirstItem(description: String, weight: String) {

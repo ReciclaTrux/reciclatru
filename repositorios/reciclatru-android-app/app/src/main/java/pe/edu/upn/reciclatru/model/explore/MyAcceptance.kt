@@ -18,4 +18,5 @@ data class MyAcceptance(
 data class MyAcceptancesPage(
     val items: List<MyAcceptance>,
     val nextCursor: String?,
+    val savedAt: Instant? = null,
 )

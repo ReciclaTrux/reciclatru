@@ -14,6 +14,7 @@ import pe.edu.upn.reciclatru.MainDispatcherRule
 import pe.edu.upn.reciclatru.data.remote.NetworkErrorKind
 import pe.edu.upn.reciclatru.data.remote.NetworkException
 import pe.edu.upn.reciclatru.domain.repository.auth.AuthRepository
+import pe.edu.upn.reciclatru.domain.repository.auth.LastEmailStore
 import pe.edu.upn.reciclatru.domain.usecase.auth.LoginUseCase
 import pe.edu.upn.reciclatru.model.auth.LoginResult
 import pe.edu.upn.reciclatru.model.session.Session
@@ -32,6 +33,14 @@ class LoginViewModelTest {
         assertEquals("", state.email)
         assertFalse(state.sessionExpired)
         assertNull(state.generalError)
+    }
+
+    @Test
+    fun `rellena el correo con el ultimo que inicio sesion`() = runTest(mainDispatcherRule.testDispatcher) {
+        val viewModel = createViewModel(FakeAuthRepository(), lastEmailStore = FakeLastEmailStore("vecina@correo.com"))
+        advanceUntilIdle()
+
+        assertEquals("vecina@correo.com", viewModel.uiState.value.email)
     }
 
     @Test
@@ -143,8 +152,13 @@ class LoginViewModelTest {
         onPasswordChange(password)
     }
 
-    private fun createViewModel(repository: AuthRepository, expired: Boolean = false) = LoginViewModel(
+    private fun createViewModel(
+        repository: AuthRepository,
+        expired: Boolean = false,
+        lastEmailStore: LastEmailStore = FakeLastEmailStore(),
+    ) = LoginViewModel(
         login = LoginUseCase(repository),
+        lastEmailStore = lastEmailStore,
         savedStateHandle = SavedStateHandle(mapOf("expired" to expired)),
     )
 
