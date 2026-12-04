@@ -47,7 +47,7 @@ class RtAvailableOrderCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              RtPhotoThumb(model: thumbnail),
+              RtPhotoThumb(model: thumbnail, size: RtSize.thumbSm),
               const SizedBox(width: RtSpacing.s3),
               Expanded(
                 child: Column(
@@ -55,19 +55,35 @@ class RtAvailableOrderCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text(zone, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium)),
-                        if (alreadyAccepted) const RtBadge(text: 'Ya aceptaste', icon: Icons.check_rounded),
+                        Expanded(
+                          child: Text(
+                            zone,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        if (alreadyAccepted)
+                          const RtBadge(
+                            text: 'Ya aceptaste',
+                            icon: Icons.check_rounded,
+                          ),
                       ],
                     ),
                     const SizedBox(height: RtSpacing.s1),
-                    RtMetaRow(items: [
-                      if (distance != null) RtMeta(Icons.near_me_rounded, distance!),
-                      RtMeta(Icons.scale_rounded, weight),
-                      RtMeta(Icons.inventory_2_rounded, items),
-                    ]),
+                    RtMetaRow(
+                      items: [
+                        if (distance != null)
+                          RtMeta(Icons.near_me_rounded, distance!),
+                        RtMeta(Icons.scale_rounded, weight),
+                        RtMeta(Icons.inventory_2_rounded, items),
+                      ],
+                    ),
                     if (timeAgo != null) ...[
                       const SizedBox(height: RtSpacing.s1),
-                      RtMetaRow(items: [RtMeta(Icons.schedule_rounded, timeAgo!)]),
+                      RtMetaRow(
+                        items: [RtMeta(Icons.schedule_rounded, timeAgo!)],
+                      ),
                     ],
                   ],
                 ),

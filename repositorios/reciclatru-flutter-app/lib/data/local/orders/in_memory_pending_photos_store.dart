@@ -1,4 +1,6 @@
-/// Implementa el acceso local de in memory pending photos store para persistencia o servicios del dispositivo.
+/// Almacén temporal en memoria para fotos pendientes de subir en pedidos.
+library;
+
 import '../../../domain/repository/orders/pending_photos_store.dart';
 
 /// Conserva en memoria las fotos pendientes, como la implementación Kotlin.
@@ -6,7 +8,8 @@ class InMemoryPendingPhotosStore implements PendingPhotosStore {
   final Map<String, List<String>> _photosByOrder = {};
 
   @override
-  List<String> get(String orderId) => List.unmodifiable(_photosByOrder[orderId] ?? const []);
+  List<String> get(String orderId) =>
+      List.unmodifiable(_photosByOrder[orderId] ?? const []);
 
   @override
   void put(String orderId, List<String> photos) {

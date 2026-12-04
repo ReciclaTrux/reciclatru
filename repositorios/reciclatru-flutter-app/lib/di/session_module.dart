@@ -1,4 +1,6 @@
-/// Registra las dependencias de session module para que ViewModels y repositorios compartan sus implementaciones.
+/// Módulo de inyección de dependencias para el almacén de sesión del usuario.
+library;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/local/session/session_store.dart';

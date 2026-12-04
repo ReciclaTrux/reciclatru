@@ -2,7 +2,11 @@
 import '../../model/explore/available_order.dart';
 
 /// Situación de permisos que afecta cómo se ordenan los pedidos.
-enum LocationNotice { permissionDenied, permissionDeniedPermanently, unavailable }
+enum LocationNotice {
+  permissionDenied,
+  permissionDeniedPermanently,
+  unavailable,
+}
 
 /// Estados de carga, lista, paginación y permiso de la pantalla de exploración.
 class AvailableOrdersUiState {
@@ -46,15 +50,21 @@ class AvailableOrdersUiState {
     Object? message = _unchanged,
   }) => AvailableOrdersUiState(
     showLocationPrompt: showLocationPrompt ?? this.showLocationPrompt,
-    locationNotice: identical(locationNotice, _unchanged) ? this.locationNotice : locationNotice as LocationNotice?,
+    locationNotice: identical(locationNotice, _unchanged)
+        ? this.locationNotice
+        : locationNotice as LocationNotice?,
     loaded: loaded ?? this.loaded,
     loading: loading ?? this.loading,
     refreshing: refreshing ?? this.refreshing,
     loadingMore: loadingMore ?? this.loadingMore,
     orders: orders ?? this.orders,
-    nextCursor: identical(nextCursor, _unchanged) ? this.nextCursor : nextCursor as String?,
+    nextCursor: identical(nextCursor, _unchanged)
+        ? this.nextCursor
+        : nextCursor as String?,
     sortedByDistance: sortedByDistance ?? this.sortedByDistance,
-    loadError: identical(loadError, _unchanged) ? this.loadError : loadError as String?,
+    loadError: identical(loadError, _unchanged)
+        ? this.loadError
+        : loadError as String?,
     message: identical(message, _unchanged) ? this.message : message as String?,
   );
 }

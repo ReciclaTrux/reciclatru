@@ -1,4 +1,6 @@
-/// Implementa el acceso local de shared prefs location prompt store para persistencia o servicios del dispositivo.
+/// Almacenamiento local para registrar si ya se mostró el diálogo de ubicación.
+library;
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../domain/repository/explore/location_prompt_store.dart';

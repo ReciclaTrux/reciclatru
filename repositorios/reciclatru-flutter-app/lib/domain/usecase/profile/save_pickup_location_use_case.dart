@@ -6,5 +6,6 @@ import '../../../model/profile/pickup_location.dart';
 class SavePickupLocationUseCase {
   const SavePickupLocationUseCase(this._repository);
   final ProfileRepository _repository;
-  Future<PickupLocation> call(PickupLocation location) => _repository.savePickupLocation(location);
+  Future<PickupLocation> call(PickupLocation location) =>
+      _repository.savePickupLocation(location);
 }

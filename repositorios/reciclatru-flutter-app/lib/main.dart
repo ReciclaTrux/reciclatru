@@ -1,11 +1,12 @@
 /// Punto de entrada de Flutter: prepara dependencias, carga la sesión persistida y abre la aplicación.
 import 'package:flutter/material.dart';
+import 'di/orders_module.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'package:reciclatru/ui/designsystem/theme/rt_theme.dart';
 import 'package:reciclatru/viewmodel/session/app_session_view_model.dart';
-import 'package:reciclatru/view/navigation/app_nav_host.dart';
+import 'package:reciclatru/ui/view/navigation/app_nav_host.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ class ReciclaTruApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(publicationQueueProvider);
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(

@@ -10,6 +10,8 @@ class OrderDetailUiState {
     this.loadError,
     this.cancelDialogVisible = false,
     this.cancelling = false,
+    this.collectDialogVisible = false,
+    this.collecting = false,
     this.acceptances = const [],
     this.acceptancesLoading = false,
     this.acceptancesError,
@@ -25,6 +27,8 @@ class OrderDetailUiState {
   final String? loadError;
   final bool cancelDialogVisible;
   final bool cancelling;
+  final bool collectDialogVisible;
+  final bool collecting;
   final List<OrderAcceptance> acceptances;
   final bool acceptancesLoading;
   final String? acceptancesError;
@@ -43,6 +47,8 @@ class OrderDetailUiState {
     bool clearLoadError = false,
     bool? cancelDialogVisible,
     bool? cancelling,
+    bool? collectDialogVisible,
+    bool? collecting,
     List<OrderAcceptance>? acceptances,
     bool? acceptancesLoading,
     String? acceptancesError,
@@ -61,10 +67,16 @@ class OrderDetailUiState {
     loadError: clearLoadError ? null : loadError ?? this.loadError,
     cancelDialogVisible: cancelDialogVisible ?? this.cancelDialogVisible,
     cancelling: cancelling ?? this.cancelling,
+    collectDialogVisible: collectDialogVisible ?? this.collectDialogVisible,
+    collecting: collecting ?? this.collecting,
     acceptances: acceptances ?? this.acceptances,
     acceptancesLoading: acceptancesLoading ?? this.acceptancesLoading,
-    acceptancesError: clearAcceptancesError ? null : acceptancesError ?? this.acceptancesError,
-    recyclerToChoose: clearRecyclerToChoose ? null : recyclerToChoose ?? this.recyclerToChoose,
+    acceptancesError: clearAcceptancesError
+        ? null
+        : acceptancesError ?? this.acceptancesError,
+    recyclerToChoose: clearRecyclerToChoose
+        ? null
+        : recyclerToChoose ?? this.recyclerToChoose,
     choosing: choosing ?? this.choosing,
     pendingPhotoCount: pendingPhotoCount ?? this.pendingPhotoCount,
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,

@@ -6,5 +6,6 @@ import '../../../model/orders/order.dart';
 class GetOrderAcceptancesUseCase {
   const GetOrderAcceptancesUseCase(this._repository);
   final OrdersRepository _repository;
-  Future<List<OrderAcceptance>> call(String id) => _repository.getAcceptances(id);
+  Future<List<OrderAcceptance>> call(String id) =>
+      _repository.getAcceptances(id);
 }

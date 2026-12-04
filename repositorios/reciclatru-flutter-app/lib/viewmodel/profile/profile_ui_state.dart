@@ -69,8 +69,12 @@ class ProfileUiState {
     fullName: fullName ?? this.fullName,
     phone: phone ?? this.phone,
     reference: reference ?? this.reference,
-    pickupAddress: clearPickupAddress ? null : pickupAddress ?? this.pickupAddress,
-    fullNameError: clearFullNameError ? null : fullNameError ?? this.fullNameError,
+    pickupAddress: clearPickupAddress
+        ? null
+        : pickupAddress ?? this.pickupAddress,
+    fullNameError: clearFullNameError
+        ? null
+        : fullNameError ?? this.fullNameError,
     phoneError: clearPhoneError ? null : phoneError ?? this.phoneError,
     saveError: clearSaveError ? null : saveError ?? this.saveError,
     saving: saving ?? this.saving,

@@ -1,5 +1,6 @@
 /// Coordina las acciones y el estado de app session view model siguiendo el ViewModel equivalente de Kotlin.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/local/session/session_store.dart';
 import '../../di/session_module.dart';
 import '../../model/session/sign_out_reason.dart';
@@ -8,8 +9,8 @@ import 'app_session_ui_state.dart';
 /// Proveedor para el estado de autenticación inicial de la aplicación.
 final appSessionViewModelProvider =
     NotifierProvider<AppSessionViewModel, AppSessionUiState>(
-  AppSessionViewModel.new,
-);
+      AppSessionViewModel.new,
+    );
 
 /// Inicializa la sesión y decide el primer destino, como SessionViewModel.kt.
 class AppSessionViewModel extends Notifier<AppSessionUiState> {

@@ -41,11 +41,22 @@ class LocationViewModel extends Notifier<LocationUiState> {
     _debounce?.cancel();
     final id = ++_requestId;
     if (query.trim().isEmpty) {
-      state = state.copyWith(searching: false, suggestions: const [], searchError: null);
+      state = state.copyWith(
+        searching: false,
+        suggestions: const [],
+        searchError: null,
+      );
       return;
     }
-    state = state.copyWith(searching: true, suggestions: const [], searchError: null);
-    _debounce = Timer(const Duration(milliseconds: 300), () => _suggest(query, id));
+    state = state.copyWith(
+      searching: true,
+      suggestions: const [],
+      searchError: null,
+    );
+    _debounce = Timer(
+      const Duration(milliseconds: 300),
+      () => _suggest(query, id),
+    );
   }
 
   // Esta función busca la dirección exacta ingresada en el buscador y ubica el mapa en las coordenadas encontradas.
@@ -53,17 +64,27 @@ class LocationViewModel extends Notifier<LocationUiState> {
     _debounce?.cancel();
     final id = ++_requestId;
     if (query.trim().isEmpty) {
-      state = state.copyWith(searching: false, suggestions: const [], searchError: null);
+      state = state.copyWith(
+        searching: false,
+        suggestions: const [],
+        searchError: null,
+      );
       return;
     }
-    state = state.copyWith(searching: true, suggestions: const [], searchError: null);
+    state = state.copyWith(
+      searching: true,
+      suggestions: const [],
+      searchError: null,
+    );
     try {
       final point = await ref.read(searchAddressUseCaseProvider).call(query);
       if (id != _requestId) return;
       state = state.copyWith(
         searching: false,
         center: point ?? state.center,
-        searchError: point == null ? 'No encontramos esa dirección. Mueve el mapa a mano.' : null,
+        searchError: point == null
+            ? 'No encontramos esa dirección. Mueve el mapa a mano.'
+            : null,
       );
     } catch (_) {
       if (id != _requestId) return;
@@ -77,12 +98,16 @@ class LocationViewModel extends Notifier<LocationUiState> {
   // Esta función obtiene la lista de opciones de direcciones sugeridas.
   Future<void> _suggest(String query, int id) async {
     try {
-      final suggestions = await ref.read(suggestAddressesUseCaseProvider).call(query);
+      final suggestions = await ref
+          .read(suggestAddressesUseCaseProvider)
+          .call(query);
       if (id != _requestId) return;
       state = state.copyWith(
         searching: false,
         suggestions: suggestions,
-        searchError: suggestions.isEmpty ? 'No encontramos esa dirección. Mueve el mapa a mano.' : null,
+        searchError: suggestions.isEmpty
+            ? 'No encontramos esa dirección. Mueve el mapa a mano.'
+            : null,
       );
     } catch (_) {
       if (id != _requestId) return;
@@ -129,7 +154,9 @@ class LocationViewModel extends Notifier<LocationUiState> {
       savedLocation: null,
     );
     try {
-      final description = await ref.read(describePointUseCaseProvider).call(point);
+      final description = await ref
+          .read(describePointUseCaseProvider)
+          .call(point);
       if (state.step != LocationStep.address || state.center != point) return;
       if (description == null) {
         state = state.copyWith(
@@ -154,17 +181,17 @@ class LocationViewModel extends Notifier<LocationUiState> {
 
   // Esta función guarda la dirección escrita manualmente y borra los mensajes de error asociados.
   void onAddressChange(String value) => state = state.copyWith(
-        address: value,
-        addressError: null,
-        saveError: null,
-      );
+    address: value,
+    addressError: null,
+    saveError: null,
+  );
 
   // Esta función guarda el distrito escrito manualmente y borra los mensajes de error asociados.
   void onDistrictChange(String value) => state = state.copyWith(
-        district: value,
-        districtError: null,
-        saveError: null,
-      );
+    district: value,
+    districtError: null,
+    saveError: null,
+  );
 
   // Esta función comprueba que la dirección y el distrito no estén vacíos antes de enviarlos al servidor.
   Future<void> onSave() async {
@@ -175,7 +202,10 @@ class LocationViewModel extends Notifier<LocationUiState> {
     final addressError = address.isEmpty ? 'Escribe tu dirección.' : null;
     final districtError = district.isEmpty ? 'Escribe tu distrito.' : null;
     if (addressError != null || districtError != null) {
-      state = state.copyWith(addressError: addressError, districtError: districtError);
+      state = state.copyWith(
+        addressError: addressError,
+        districtError: districtError,
+      );
       return;
     }
     if (point == null) {
@@ -184,11 +214,11 @@ class LocationViewModel extends Notifier<LocationUiState> {
     }
     state = state.copyWith(saving: true, saveError: null);
     try {
-      final saved = await ref.read(savePickupLocationUseCaseProvider).call(PickupLocation(
-        point: point,
-        address: address,
-        district: district,
-      ));
+      final saved = await ref
+          .read(savePickupLocationUseCaseProvider)
+          .call(
+            PickupLocation(point: point, address: address, district: district),
+          );
       final savedAddress = PickupAddress(
         latitude: saved.point.latitude,
         longitude: saved.point.longitude,
@@ -215,10 +245,10 @@ class LocationViewModel extends Notifier<LocationUiState> {
 
   // Esta función permite regresar al mapa para volver a mover el marcador sin perder la selección previa.
   void onBackToMap() => state = state.copyWith(
-        step: LocationStep.map,
-        resolvingAddress: false,
-        addressError: null,
-        districtError: null,
-        saveError: null,
-      );
+    step: LocationStep.map,
+    resolvingAddress: false,
+    addressError: null,
+    districtError: null,
+    saveError: null,
+  );
 }

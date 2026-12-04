@@ -6,5 +6,6 @@ import '../../../model/auth/login_result.dart';
 class LoginUseCase {
   const LoginUseCase(this._repository);
   final AuthRepository _repository;
-  Future<LoginResult> call(String email, String password) => _repository.login(email, password);
+  Future<LoginResult> call(String email, String password) =>
+      _repository.login(email, password);
 }

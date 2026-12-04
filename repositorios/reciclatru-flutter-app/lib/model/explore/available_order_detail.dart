@@ -17,6 +17,7 @@ class AvailableOrderDetail {
     required this.acceptanceStatus,
     required this.photos,
     required this.neighbor,
+    this.pickup,
   });
 
   final String id;
@@ -30,6 +31,7 @@ class AvailableOrderDetail {
   final AcceptanceStatus? acceptanceStatus;
   final List<OrderPhoto> photos;
   final OrderContact? neighbor;
+  final PickupPoint? pickup;
 
   // Esta propiedad indica si el reciclador actual ya aceptó este pedido.
   bool get alreadyAccepted => acceptanceStatus != null;
@@ -47,26 +49,35 @@ class AvailableOrderDetail {
       _ => json['alreadyAccepted'] == true ? AcceptanceStatus.accepted : null,
     };
     final items = rawItems is List
-        ? rawItems.whereType<Map>().map((item) => OrderItem.fromJson(
-              Map<String, dynamic>.from(item),
-            )).toList()
+        ? rawItems
+              .whereType<Map>()
+              .map(
+                (item) => OrderItem.fromJson(Map<String, dynamic>.from(item)),
+              )
+              .toList()
         : const <OrderItem>[];
     return AvailableOrderDetail(
       id: json['id']?.toString() ?? '',
       status: _parseOrderStatus(json['status']),
       zone: json['zone']?.toString() ?? '',
       items: items,
-      totalWeightKg: (json['totalWeightKg'] as num?)?.toDouble() ??
+      totalWeightKg:
+          (json['totalWeightKg'] as num?)?.toDouble() ??
           items.fold<double>(0, (sum, item) => sum + item.weightKg),
       distanceKm: (json['approximateDistanceKm'] as num?)?.toDouble(),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       acceptanceCount: (json['acceptanceCount'] as num?)?.toInt() ?? 0,
       acceptanceStatus: acceptance,
       photos: rawPhotos is List
-          ? rawPhotos.whereType<Map>().map((photo) => OrderPhoto.fromJson(
-                Map<String, dynamic>.from(photo),
-              )).toList()
+          ? rawPhotos
+                .whereType<Map>()
+                .map(
+                  (photo) =>
+                      OrderPhoto.fromJson(Map<String, dynamic>.from(photo)),
+                )
+                .toList()
           : const [],
+      pickup: PickupPoint.fromJson(json['pickup']),
       neighbor: contact is Map
           ? OrderContact(
               fullName: contact['fullName']?.toString() ?? '',
@@ -79,9 +90,31 @@ class AvailableOrderDetail {
 
 // Esta función convierte el texto de estado que envía el servidor al estado reconocible por la aplicación.
 OrderStatus _parseOrderStatus(Object? value) => switch (value?.toString()) {
-      'PENDING' => OrderStatus.pending,
-      'CONFIRMED' => OrderStatus.confirmed,
-      'COLLECTED' => OrderStatus.collected,
-      'CANCELLED' => OrderStatus.cancelled,
-      _ => throw const FormatException('Estado de pedido desconocido.'),
-    };
+  'PENDING' => OrderStatus.pending,
+  'CONFIRMED' => OrderStatus.confirmed,
+  'COLLECTED' => OrderStatus.collected,
+  'CANCELLED' => OrderStatus.cancelled,
+  _ => throw const FormatException('Estado de pedido desconocido.'),
+};
+
+/// Punto de recojo entregado por la API al reciclador elegido.
+class PickupPoint {
+  const PickupPoint(this.latitude, this.longitude, this.address, this.reference);
+
+  final double latitude;
+  final double longitude;
+  final String address;
+  final String reference;
+
+  static PickupPoint? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final lat = double.tryParse(value['latitude'].toString());
+    final lng = double.tryParse(value['longitude'].toString());
+    if (lat == null || !lat.isFinite || lat.abs() > 90 ||
+        lng == null || !lng.isFinite || lng.abs() > 180) {
+      return null;
+    }
+    return PickupPoint(lat, lng, value['address']?.toString().trim() ?? '',
+        value['reference']?.toString().trim() ?? '');
+  }
+}

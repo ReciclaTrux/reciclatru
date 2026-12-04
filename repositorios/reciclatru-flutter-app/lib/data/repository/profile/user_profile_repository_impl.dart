@@ -1,4 +1,6 @@
-/// Implementa el repositorio user profile repository impl conectando los contratos del dominio con sus fuentes de datos.
+/// Implementación del repositorio para consultar y modificar el perfil de usuario.
+library;
+
 import '../../../domain/repository/profile/user_profile_repository.dart';
 import '../../../model/profile/user_profile.dart';
 import '../../remote/api/profile/profile_api.dart';
@@ -12,9 +14,8 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   final ProfileApi _api;
 
   @override
-  Future<UserProfile> getProfile() async => mapUserProfile(
-    await apiCall(() => _api.getProfile()),
-  );
+  Future<UserProfile> getProfile() async =>
+      mapUserProfile(await apiCall(() => _api.getProfile()));
 
   @override
   Future<UserProfile> updateProfile({
@@ -22,11 +23,15 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     required String phone,
     required String? reference,
   }) async {
-    final response = await apiCall(() => _api.updateProfile(ProfileUpdateRequestDto(
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      reference: reference?.trim(),
-    )));
+    final response = await apiCall(
+      () => _api.updateProfile(
+        ProfileUpdateRequestDto(
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          reference: reference?.trim(),
+        ),
+      ),
+    );
     return mapUserProfile(response);
   }
 }

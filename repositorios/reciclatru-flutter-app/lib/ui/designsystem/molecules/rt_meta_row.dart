@@ -17,15 +17,23 @@ class RtMetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: RtSpacing.s3,
-        runSpacing: RtSpacing.s1,
-        children: items.map((item) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(item.icon, size: RtSize.iconXs, color: Theme.of(context).colorScheme.onSurfaceVariant),
-            const SizedBox(width: RtSpacing.s1),
-            Text(item.label, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-        )).toList(),
-      );
+    spacing: RtSpacing.s3,
+    runSpacing: RtSpacing.s1,
+    children: items
+        .map(
+          (item) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                item.icon,
+                size: RtSize.iconXs,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: RtSpacing.s1),
+              Text(item.label, style: Theme.of(context).textTheme.bodyMedium),
+            ],
+          ),
+        )
+        .toList(),
+  );
 }

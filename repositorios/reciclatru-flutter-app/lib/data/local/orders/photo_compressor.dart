@@ -1,4 +1,6 @@
-/// Implementa el acceso local de photo compressor para persistencia o servicios del dispositivo.
+/// Compresor de fotos para ajustar la resolución y calidad antes de subirlas al servidor.
+library;
+
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -12,9 +14,8 @@ class PhotoCompressor {
   final ImagePicker _picker;
 
   /// Conserva el original seleccionado; Kotlin comprime el contenido al momento de subirlo.
-  Future<XFile?> pick({required ImageSource source}) => _picker.pickImage(
-    source: source,
-  );
+  Future<XFile?> pick({required ImageSource source}) =>
+      _picker.pickImage(source: source);
 
   /// Reduce una foto a JPEG y realiza el trabajo de imagen fuera del isolate de UI.
   Future<Uint8List> compress(String path) async {

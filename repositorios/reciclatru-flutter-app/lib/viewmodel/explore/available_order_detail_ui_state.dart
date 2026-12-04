@@ -34,8 +34,12 @@ class AvailableOrderDetailUiState {
     Object? message = _unchanged,
   }) => AvailableOrderDetailUiState(
     loading: loading ?? this.loading,
-    order: identical(order, _unchanged) ? this.order : order as AvailableOrderDetail?,
-    loadError: identical(loadError, _unchanged) ? this.loadError : loadError as String?,
+    order: identical(order, _unchanged)
+        ? this.order
+        : order as AvailableOrderDetail?,
+    loadError: identical(loadError, _unchanged)
+        ? this.loadError
+        : loadError as String?,
     confirmDialogVisible: confirmDialogVisible ?? this.confirmDialogVisible,
     accepting: accepting ?? this.accepting,
     profileIncomplete: profileIncomplete ?? this.profileIncomplete,

@@ -15,4 +15,3 @@ final ThemeData rtTheme = ThemeData(
   textTheme: RtTypography.textTheme,
   extensions: const <ThemeExtension<dynamic>>[RtExtraColors()],
 );
-

@@ -1,7 +1,7 @@
 /// Define los datos de interfaz de register y cómo se actualiza su estado.
 import '../../model/session/session.dart';
 
-/// Estado de registro migrado desde `RegisterUiState.kt`.
+/// DECLARACION DE LA CLASE Y EL CONSTRUCTOR
 class RegisterUiState {
   const RegisterUiState({
     this.email = '',
@@ -53,7 +53,9 @@ class RegisterUiState {
     passwordVisible: passwordVisible ?? this.passwordVisible,
     role: clearRole ? null : role ?? this.role,
     emailError: clearEmailError ? null : emailError ?? this.emailError,
-    passwordError: clearPasswordError ? null : passwordError ?? this.passwordError,
+    passwordError: clearPasswordError
+        ? null
+        : passwordError ?? this.passwordError,
     roleError: clearRoleError ? null : roleError ?? this.roleError,
     generalError: clearGeneralError ? null : generalError ?? this.generalError,
     submitting: submitting ?? this.submitting,

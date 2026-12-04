@@ -1,8 +1,9 @@
 /// Define el componente reutilizable rt item row del sistema visual compartido por las pantallas.
 import 'package:flutter/material.dart';
+import '../atoms/rt_text_field.dart';
 
 /// Fila editable de material y peso con controladores de texto sincronizados para evitar pérdida de foco o cursor.
-class RtItemRow extends StatefulWidget {
+class RtItemRow extends StatelessWidget {
   const RtItemRow({
     required this.description,
     required this.onDescriptionChange,
@@ -25,45 +26,6 @@ class RtItemRow extends StatefulWidget {
   final bool weightInvalid;
 
   @override
-  State<RtItemRow> createState() => _RtItemRowState();
-}
-
-class _RtItemRowState extends State<RtItemRow> {
-  late final TextEditingController _descController;
-  late final TextEditingController _weightController;
-
-  @override
-  void initState() {
-    super.initState();
-    _descController = TextEditingController(text: widget.description);
-    _weightController = TextEditingController(text: widget.weight);
-  }
-
-  @override
-  void didUpdateWidget(covariant RtItemRow oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.description != widget.description && _descController.text != widget.description) {
-      _descController.value = TextEditingValue(
-        text: widget.description,
-        selection: TextSelection.collapsed(offset: widget.description.length),
-      );
-    }
-    if (oldWidget.weight != widget.weight && _weightController.text != widget.weight) {
-      _weightController.value = TextEditingValue(
-        text: widget.weight,
-        selection: TextSelection.collapsed(offset: widget.weight.length),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _descController.dispose();
-    _weightController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
@@ -74,44 +36,34 @@ class _RtItemRowState extends State<RtItemRow> {
           children: [
             Expanded(
               flex: 3,
-              child: TextField(
-                controller: _descController,
-                onChanged: widget.onDescriptionChange,
-                decoration: InputDecoration(
-                  labelText: 'Material',
-                  errorText: widget.descriptionInvalid ? 'Revisa el material' : null,
-                ),
+              child: RtTextField(
+                label: 'Material', placeholder: 'Botellas de plástico',
+                value: description, onValueChange: onDescriptionChange,
+                error: descriptionInvalid ? 'Revisa el material' : null,
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               flex: 2,
-              child: TextField(
-                controller: _weightController,
-                onChanged: widget.onWeightChange,
+              child: RtTextField(
+                label: 'Peso', placeholder: '0', suffix: 'kg',
+                value: weight, onValueChange: onWeightChange,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: 'Peso',
-                  suffixText: 'kg',
-                  errorText: widget.weightInvalid ? 'Revisa el peso' : null,
-                ),
+                error: weightInvalid ? 'Revisa el peso' : null,
               ),
             ),
             IconButton(
               tooltip: 'Quitar ítem',
-              onPressed: widget.onRemove,
+              onPressed: onRemove,
               icon: const Icon(Icons.delete_outline_rounded),
             ),
           ],
         ),
-        if (widget.error != null) ...[
+        if (error != null) ...[
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text(
-              widget.error!,
-              style: TextStyle(color: colors.error),
-            ),
+            child: Text(error!, style: TextStyle(color: colors.error)),
           ),
         ],
       ],

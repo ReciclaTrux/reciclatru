@@ -7,7 +7,10 @@ import 'available_orders_ui_state.dart';
 
 /// Estado del listado de pedidos publicados que el reciclador aún puede aceptar.
 final availableOrdersViewModelProvider =
-    NotifierProvider.autoDispose<AvailableOrdersViewModel, AvailableOrdersUiState>(AvailableOrdersViewModel.new);
+    NotifierProvider.autoDispose<
+      AvailableOrdersViewModel,
+      AvailableOrdersUiState
+    >(AvailableOrdersViewModel.new);
 
 /// Coordina permiso, consulta, refresco y paginación de pedidos disponibles.
 class AvailableOrdersViewModel extends Notifier<AvailableOrdersUiState> {
@@ -24,7 +27,9 @@ class AvailableOrdersViewModel extends Notifier<AvailableOrdersUiState> {
     if (_started) return;
     _started = true;
     _permissionGranted = permissionGranted;
-    final promptWasShown = await ref.read(locationPromptStoreProvider).wasShown();
+    final promptWasShown = await ref
+        .read(locationPromptStoreProvider)
+        .wasShown();
     if (!permissionGranted && !promptWasShown) {
       state = state.copyWith(showLocationPrompt: true);
     } else {
@@ -81,10 +86,17 @@ class AvailableOrdersViewModel extends Notifier<AvailableOrdersUiState> {
   /// Carga la siguiente página indicada por el cursor de la API.
   Future<void> onLoadMore() async {
     final cursor = state.nextCursor;
-    if (cursor == null || state.loading || state.refreshing || state.loadingMore) return;
+    if (cursor == null ||
+        state.loading ||
+        state.refreshing ||
+        state.loadingMore)
+      return;
     state = state.copyWith(loadingMore: true);
     try {
-      final page = await ref.read(getAvailableOrdersUseCaseProvider)(_lastLocation, cursor: cursor);
+      final page = await ref.read(getAvailableOrdersUseCaseProvider)(
+        _lastLocation,
+        cursor: cursor,
+      );
       state = state.copyWith(
         loadingMore: false,
         orders: [...state.orders, ...page.items],
@@ -131,13 +143,16 @@ class AvailableOrdersViewModel extends Notifier<AvailableOrdersUiState> {
       nextCursor: page.nextCursor,
       sortedByDistance: page.sortedByDistance,
       locationNotice: !_permissionGranted
-          ? (_permanentlyDenied ? LocationNotice.permissionDeniedPermanently : LocationNotice.permissionDenied)
+          ? (_permanentlyDenied
+                ? LocationNotice.permissionDeniedPermanently
+                : LocationNotice.permissionDenied)
           : location == null
-              ? LocationNotice.unavailable
-              : null,
+          ? LocationNotice.unavailable
+          : null,
     );
   }
 
   /// Convierte el error de red a texto que pueda mostrarse en la interfaz.
-  String _message(Object error) => error.toString().replaceFirst('Exception: ', '');
+  String _message(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 }

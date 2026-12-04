@@ -1,6 +1,10 @@
-/// Implementa el repositorio geocoding repository impl conectando los contratos del dominio con sus fuentes de datos.
+/// Implementación del repositorio de geocodificación mediante el servicio nativo.
+library;
+
 import '../../local/profile/android_geocoder_data_source.dart';
+
 import 'package:flutter/services.dart';
+
 import '../../../domain/repository/profile/geocoding_repository.dart';
 import '../../../model/profile/geo_point.dart';
 import '../../../model/profile/pickup_location.dart';
@@ -30,9 +34,13 @@ class GeocodingRepositoryImpl implements GeocodingRepository {
     if (query.trim().isEmpty) return const [];
     try {
       final rows = await _dataSource.suggest(query.trim());
-      return rows.map((row) => AddressSuggestion(label: row.label, point: row.point)).toList();
+      return rows
+          .map((row) => AddressSuggestion(label: row.label, point: row.point))
+          .toList();
     } on PlatformException catch (error) {
-      throw GeocodingException(error.message ?? 'No pudimos buscar esa dirección.');
+      throw GeocodingException(
+        error.message ?? 'No pudimos buscar esa dirección.',
+      );
     }
   }
 
@@ -42,7 +50,9 @@ class GeocodingRepositoryImpl implements GeocodingRepository {
     try {
       return await _dataSource.search(query.trim());
     } on PlatformException catch (error) {
-      throw GeocodingException(error.message ?? 'No pudimos buscar esa dirección.');
+      throw GeocodingException(
+        error.message ?? 'No pudimos buscar esa dirección.',
+      );
     }
   }
 
@@ -50,9 +60,13 @@ class GeocodingRepositoryImpl implements GeocodingRepository {
   Future<PickupAddress?> describePoint(GeoPoint point) async {
     try {
       final result = await _dataSource.describe(point);
-      return result == null ? null : PickupAddress(address: result.address, district: result.district);
+      return result == null
+          ? null
+          : PickupAddress(address: result.address, district: result.district);
     } on PlatformException catch (error) {
-      throw GeocodingException(error.message ?? 'No pudimos leer la dirección del pin.');
+      throw GeocodingException(
+        error.message ?? 'No pudimos leer la dirección del pin.',
+      );
     }
   }
 }

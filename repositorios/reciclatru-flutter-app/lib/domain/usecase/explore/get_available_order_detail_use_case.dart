@@ -7,5 +7,6 @@ import '../../../model/explore/available_order_detail.dart';
 class GetAvailableOrderDetailUseCase {
   const GetAvailableOrderDetailUseCase(this._repository);
   final ExploreRepository _repository;
-  Future<AvailableOrderDetail> call(String id, GeoPoint? location) => _repository.getOrderDetail(id, location);
+  Future<AvailableOrderDetail> call(String id, GeoPoint? location) =>
+      _repository.getOrderDetail(id, location);
 }

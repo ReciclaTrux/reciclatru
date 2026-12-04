@@ -56,7 +56,8 @@ class MyOrdersUiState {
   final String? message;
   final String? messageOrderId;
 
-  OrdersTabState tab(OrdersTab tab) => tab == OrdersTab.active ? active : history;
+  OrdersTabState tab(OrdersTab tab) =>
+      tab == OrdersTab.active ? active : history;
 
   MyOrdersUiState copyWith({
     OrdersTab? selectedTab,
@@ -71,6 +72,8 @@ class MyOrdersUiState {
     active: active ?? this.active,
     history: history ?? this.history,
     message: clearMessage ? null : message ?? this.message,
-    messageOrderId: clearMessageOrderId ? null : messageOrderId ?? this.messageOrderId,
+    messageOrderId: clearMessageOrderId
+        ? null
+        : messageOrderId ?? this.messageOrderId,
   );
 }

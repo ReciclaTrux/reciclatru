@@ -8,7 +8,9 @@ import 'profile_ui_state.dart';
 
 // Este proveedor permite acceder a la lógica del perfil desde las pantallas de la app.
 final profileViewModelProvider =
-    NotifierProvider.autoDispose<ProfileViewModel, ProfileUiState>(ProfileViewModel.new);
+    NotifierProvider.autoDispose<ProfileViewModel, ProfileUiState>(
+      ProfileViewModel.new,
+    );
 
 // Esta clase maneja la carga, edición y guardado de los datos del perfil de la persona.
 class ProfileViewModel extends Notifier<ProfileUiState> {
@@ -70,7 +72,9 @@ class ProfileViewModel extends Notifier<ProfileUiState> {
   Future<void> onSave() async {
     if (state.saving || state.loading) return;
     final fullName = state.fullName.trim();
-    final nameError = fullName.length < 2 ? 'Ingresa tu nombre y apellido.' : null;
+    final nameError = fullName.length < 2
+        ? 'Ingresa tu nombre y apellido.'
+        : null;
     final phoneError = RegExp(r'^9\d{8}$').hasMatch(state.phone)
         ? null
         : 'Debe tener 9 dígitos y empezar con 9';
@@ -85,11 +89,13 @@ class ProfileViewModel extends Notifier<ProfileUiState> {
 
     state = state.copyWith(saving: true, clearSaveError: true);
     try {
-      final updated = await ref.read(updateProfileUseCaseProvider).call(
-        fullName: fullName,
-        phone: state.phone,
-        reference: state.role == 'NEIGHBOR' ? state.reference : null,
-      );
+      final updated = await ref
+          .read(updateProfileUseCaseProvider)
+          .call(
+            fullName: fullName,
+            phone: state.phone,
+            reference: state.role == 'NEIGHBOR' ? state.reference : null,
+          );
       state = _withProfile(updated).copyWith(
         saving: false,
         savedOnce: true,

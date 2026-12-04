@@ -1,5 +1,6 @@
 /// Define el componente reutilizable rt badge del sistema visual compartido por las pantallas.
 import 'package:flutter/material.dart';
+import '../theme/rt_colors.dart';
 
 import 'package:reciclatru/ui/designsystem/theme/rt_spacing.dart';
 
@@ -13,6 +14,7 @@ enum RtBadgeVariant {
 
   /// Contador sobre un ícono o pestaña (relleno `primary`).
   count,
+  chosen, pending, confirmed, collected, cancelled,
 }
 
 /// Marca pequeña de información que no es un estado.
@@ -35,6 +37,7 @@ class RtBadge extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final extra = theme.extension<RtExtraColors>()!;
     final (background, foreground) = switch (variant) {
       RtBadgeVariant.brand => (
         colors.primaryContainer,
@@ -44,6 +47,11 @@ class RtBadge extends StatelessWidget {
         colors.surfaceContainerHighest,
         colors.onSurfaceVariant,
       ),
+      RtBadgeVariant.chosen => (extra.statusChosenBg, extra.statusChosenInk),
+      RtBadgeVariant.pending => (extra.statusPendingBg, extra.statusPendingInk),
+      RtBadgeVariant.confirmed => (extra.statusConfirmedBg, extra.statusConfirmedInk),
+      RtBadgeVariant.collected => (extra.statusCollectedBg, extra.statusCollectedInk),
+      RtBadgeVariant.cancelled => (extra.statusCancelledBg, extra.statusCancelledInk),
       RtBadgeVariant.count => (colors.primary, colors.onPrimary),
     };
 
