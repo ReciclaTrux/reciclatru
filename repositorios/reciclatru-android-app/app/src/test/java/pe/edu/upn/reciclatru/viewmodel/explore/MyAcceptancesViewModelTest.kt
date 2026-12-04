@@ -18,6 +18,7 @@ import pe.edu.upn.reciclatru.model.explore.AcceptanceLabel
 import pe.edu.upn.reciclatru.model.explore.AcceptancesTab
 import pe.edu.upn.reciclatru.model.explore.MyAcceptance
 import pe.edu.upn.reciclatru.model.explore.MyAcceptancesPage
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MyAcceptancesViewModelTest {
@@ -39,6 +40,19 @@ class MyAcceptancesViewModelTest {
         assertEquals(listOf("a1", "a2"), state.current.acceptances.map { it.orderId })
         assertEquals(AcceptanceLabel.Chosen, state.current.acceptances.first().label)
         assertEquals(listOf(AcceptancesTab.Active to null), repository.calls)
+    }
+
+    @Test
+    fun `sin conexion muestra las aceptaciones guardadas con su fecha`() = runTest(mainDispatcherRule.testDispatcher) {
+        val repository = FakeMyAcceptancesRepository(savedAt = Instant.parse("2026-11-30T17:46:00Z"))
+        val viewModel = MyAcceptancesViewModel(GetMyAcceptancesUseCase(repository))
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("a1", "a2"), state.current.acceptances.map { it.orderId })
+        assertNull(state.current.error)
+        assertTrue(state.message.orEmpty().startsWith("Sin conexión. Te mostramos tus aceptaciones guardadas el"))
     }
 
     @Test
@@ -169,6 +183,7 @@ private class FakeMyAcceptancesRepository(
     var history: List<MyAcceptance> = listOf(acceptance("h1", AcceptanceLabel.NotChosen)),
     var nextCursor: String? = null,
     var error: Exception? = null,
+    var savedAt: Instant? = null,
 ) : MyAcceptancesRepository {
 
     val calls = mutableListOf<Pair<AcceptancesTab, String?>>()
@@ -177,6 +192,6 @@ private class FakeMyAcceptancesRepository(
         calls += tab to cursor
         error?.let { throw it }
         val items = if (tab == AcceptancesTab.Active) active else history
-        return MyAcceptancesPage(items = items, nextCursor = nextCursor)
+        return MyAcceptancesPage(items = items, nextCursor = nextCursor, savedAt = savedAt)
     }
 }

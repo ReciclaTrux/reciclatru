@@ -2,6 +2,8 @@ package pe.edu.upn.reciclatru.data.repository.auth
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import pe.edu.upn.reciclatru.data.local.preferences.UserPreferencesStore
+import pe.edu.upn.reciclatru.data.local.room.ReciclaTruDatabase
 import pe.edu.upn.reciclatru.data.local.session.SessionStore
 import pe.edu.upn.reciclatru.data.remote.NetworkErrorKind
 import pe.edu.upn.reciclatru.data.remote.NetworkException
@@ -23,6 +25,8 @@ import javax.inject.Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApi,
     private val sessionStore: SessionStore,
+    private val userPreferences: UserPreferencesStore,
+    private val database: ReciclaTruDatabase,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AuthRepository {
 
@@ -47,6 +51,7 @@ class AuthRepositoryImpl @Inject constructor(
                     message = "No pudimos completar la operación. Inténtalo de nuevo.",
                 )
             sessionStore.save(session)
+            userPreferences.saveLastEmail(email)
             LoginResult(
                 session = session,
                 profileComplete = response.record?.profileComplete ?: false,
@@ -54,6 +59,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
 
     override suspend fun logout() {
+        withContext(ioDispatcher) { database.clearAllTables() }
         sessionStore.clear(SignOutReason.Logout)
     }
 }

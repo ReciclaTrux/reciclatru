@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import pe.edu.upn.reciclatru.data.remote.NetworkErrorKind
 import pe.edu.upn.reciclatru.data.remote.NetworkException
 import pe.edu.upn.reciclatru.data.remote.toUserMessage
+import pe.edu.upn.reciclatru.domain.repository.auth.LastEmailStore
 import pe.edu.upn.reciclatru.domain.usecase.auth.LoginUseCase
 import pe.edu.upn.reciclatru.view.navigation.AppRoutes
 import javax.inject.Inject
@@ -20,6 +21,7 @@ import kotlin.coroutines.cancellation.CancellationException
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val login: LoginUseCase,
+    private val lastEmailStore: LastEmailStore,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -27,6 +29,10 @@ class LoginViewModel @Inject constructor(
         LoginUiState(sessionExpired = savedStateHandle.get<Boolean>(AppRoutes.ExpiredArg) ?: false),
     )
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    init {
+        loadLastEmail()
+    }
 
     fun onEmailChange(value: String) {
         _uiState.update { it.copy(email = value, emailError = null, generalError = null) }
@@ -75,6 +81,20 @@ class LoginViewModel @Inject constructor(
             } catch (error: Exception) {
                 _uiState.update { it.copy(submitting = false, generalError = error.toLoginMessage()) }
             }
+        }
+    }
+
+    private fun loadLastEmail() {
+        viewModelScope.launch {
+            val lastEmail = try {
+                lastEmailStore.getLastEmail()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                null
+            }
+            if (lastEmail.isNullOrBlank()) return@launch
+            _uiState.update { if (it.email.isEmpty()) it.copy(email = lastEmail) else it }
         }
     }
 

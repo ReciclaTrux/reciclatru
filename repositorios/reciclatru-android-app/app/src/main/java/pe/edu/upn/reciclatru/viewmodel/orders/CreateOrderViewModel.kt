@@ -3,6 +3,8 @@ package pe.edu.upn.reciclatru.viewmodel.orders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,9 +12,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pe.edu.upn.reciclatru.data.remote.NetworkException
 import pe.edu.upn.reciclatru.data.remote.toUserMessage
+import pe.edu.upn.reciclatru.domain.repository.orders.OrderDraftStore
 import pe.edu.upn.reciclatru.domain.usecase.orders.CreateOrderUseCase
 import pe.edu.upn.reciclatru.domain.usecase.orders.UploadOrderPhotosUseCase
 import pe.edu.upn.reciclatru.domain.usecase.profile.GetProfileUseCase
+import pe.edu.upn.reciclatru.model.orders.OrderDraftItem
 import pe.edu.upn.reciclatru.model.orders.OrderItem
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -22,16 +26,19 @@ class CreateOrderViewModel @Inject constructor(
     private val createOrder: CreateOrderUseCase,
     private val getProfile: GetProfileUseCase,
     private val uploadPhotos: UploadOrderPhotosUseCase,
+    private val draftStore: OrderDraftStore,
 ) : ViewModel() {
 
     private var nextItemId = 0L
     private var loadingProfile = false
+    private var draftJob: Job? = null
 
     private val _uiState = MutableStateFlow(CreateOrderUiState(items = listOf(OrderItemInput(id = nextItemId++))))
     val uiState: StateFlow<CreateOrderUiState> = _uiState.asStateFlow()
 
     init {
         loadProfile()
+        restoreDraft()
     }
 
     fun onResume() {
@@ -109,6 +116,7 @@ class CreateOrderViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val order = createOrder(orderItems)
+                clearDraft()
                 val photos = _uiState.value.photos
                 if (photos.isNotEmpty()) {
                     _uiState.update { it.copy(uploadingPhotos = true) }
@@ -154,9 +162,56 @@ class CreateOrderViewModel @Inject constructor(
         }
     }
 
+    private fun restoreDraft() {
+        viewModelScope.launch {
+            val draft = try {
+                draftStore.load()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                emptyList()
+            }
+            val untouched = _uiState.value.items.all { it.description.isEmpty() && it.weight.isEmpty() }
+            if (draft.isEmpty() || !untouched) return@launch
+            applyItems(draft.take(MaxItems).map { OrderItemInput(id = nextItemId++, description = it.description, weight = it.weight) })
+        }
+    }
+
+    private fun saveDraft(items: List<OrderItemInput>) {
+        draftJob?.cancel()
+        draftJob = viewModelScope.launch {
+            delay(DraftSaveDelayMillis)
+            val draft = items
+                .filter { it.description.isNotBlank() || it.weight.isNotBlank() }
+                .map { OrderDraftItem(description = it.description, weight = it.weight) }
+            try {
+                draftStore.save(draft)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                return@launch
+            }
+        }
+    }
+
+    private suspend fun clearDraft() {
+        draftJob?.cancel()
+        try {
+            draftStore.clear()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            return
+        }
+    }
+
     private fun updateItems(transform: (List<OrderItemInput>) -> List<OrderItemInput>) {
+        applyItems(transform(_uiState.value.items))
+        saveDraft(_uiState.value.items)
+    }
+
+    private fun applyItems(items: List<OrderItemInput>) {
         _uiState.update { state ->
-            val items = transform(state.items)
             val totalTenths = items.sumOf { it.weight.toTenths()?.takeIf { tenths -> tenths.isValidWeight() } ?: 0 }
             state.copy(
                 items = items,
@@ -190,6 +245,7 @@ class CreateOrderViewModel @Inject constructor(
 
     private companion object {
         const val MaxItems = 10
+        const val DraftSaveDelayMillis = 400L
         const val MaxPhotos = 3
         const val MaxDescriptionLength = 100
         const val MaxWeightTenths = 5000

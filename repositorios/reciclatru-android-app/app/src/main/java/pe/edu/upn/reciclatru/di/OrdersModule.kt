@@ -6,8 +6,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import pe.edu.upn.reciclatru.data.local.orders.InMemoryPendingPhotosStore
+import pe.edu.upn.reciclatru.data.local.orders.RoomOrderDraftStore
 import pe.edu.upn.reciclatru.data.remote.api.orders.OrdersApi
 import pe.edu.upn.reciclatru.data.repository.orders.OrdersRepositoryImpl
+import pe.edu.upn.reciclatru.domain.repository.orders.OrderDraftStore
 import pe.edu.upn.reciclatru.domain.repository.orders.OrdersRepository
 import pe.edu.upn.reciclatru.domain.repository.orders.PendingPhotosStore
 import retrofit2.Retrofit
@@ -24,6 +26,10 @@ abstract class OrdersModule {
     @Binds
     @Singleton
     abstract fun bindPendingPhotosStore(implementation: InMemoryPendingPhotosStore): PendingPhotosStore
+
+    @Binds
+    @Singleton
+    abstract fun bindOrderDraftStore(implementation: RoomOrderDraftStore): OrderDraftStore
 
     companion object {
 
