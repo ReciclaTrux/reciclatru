@@ -26,5 +26,3 @@ class UploadOrderPhotosUseCase {
     return failed.length;
   }
 }
-
-

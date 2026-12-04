@@ -6,5 +6,6 @@ import '../../../model/orders/order.dart';
 class UpdateOrderUseCase {
   const UpdateOrderUseCase(this._repository);
   final OrdersRepository _repository;
-  Future<Order> call(String id, List<OrderItem> items) => _repository.updateOrder(id, items);
+  Future<Order> call(String id, List<OrderItem> items) =>
+      _repository.updateOrder(id, items);
 }

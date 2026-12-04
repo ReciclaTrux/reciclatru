@@ -1,10 +1,18 @@
-/// DTOs JSON de registro y autenticación, equivalentes a `AuthDtos.kt`.
+/// DTOs JSON de registro y autenticación
 class RegisterRequestDto {
-  const RegisterRequestDto({required this.email, required this.password, required this.role});
+  const RegisterRequestDto({
+    required this.email,
+    required this.password,
+    required this.role,
+  });
   final String email;
   final String password;
   final String role;
-  Map<String, dynamic> toJson() => {'email': email, 'password': password, 'role': role};
+  Map<String, dynamic> toJson() => {
+    'email': email,
+    'password': password,
+    'role': role,
+  };
 }
 
 class LoginRequestDto {
@@ -32,28 +40,44 @@ class PartyDataManagementOutputDto {
   const PartyDataManagementOutputDto({this.crReferenceId, this.record});
   final String? crReferenceId;
   final PartyRecordDto? record;
-  factory PartyDataManagementOutputDto.fromJson(Map<String, dynamic> json) => PartyDataManagementOutputDto(
-    crReferenceId: json['crReferenceId']?.toString(),
-    record: json['partyDataManagementInstanceRecord'] is Map
-        ? PartyRecordDto.fromJson(Map<String, dynamic>.from(json['partyDataManagementInstanceRecord'] as Map))
-        : null,
-  );
+  factory PartyDataManagementOutputDto.fromJson(Map<String, dynamic> json) =>
+      PartyDataManagementOutputDto(
+        crReferenceId: json['crReferenceId']?.toString(),
+        record: json['partyDataManagementInstanceRecord'] is Map
+            ? PartyRecordDto.fromJson(
+                Map<String, dynamic>.from(
+                  json['partyDataManagementInstanceRecord'] as Map,
+                ),
+              )
+            : null,
+      );
 }
 
 class PartyAuthenticationOutputDto {
-  const PartyAuthenticationOutputDto({this.crReferenceId, this.accessToken, this.tokenType, this.expiresAt, this.record});
+  const PartyAuthenticationOutputDto({
+    this.crReferenceId,
+    this.accessToken,
+    this.tokenType,
+    this.expiresAt,
+    this.record,
+  });
   final String? crReferenceId;
   final String? accessToken;
   final String? tokenType;
   final String? expiresAt;
   final PartyRecordDto? record;
-  factory PartyAuthenticationOutputDto.fromJson(Map<String, dynamic> json) => PartyAuthenticationOutputDto(
-    crReferenceId: json['crReferenceId']?.toString(),
-    accessToken: json['accessToken']?.toString(),
-    tokenType: json['tokenType']?.toString(),
-    expiresAt: json['expiresAt']?.toString(),
-    record: json['partyDataManagementInstanceRecord'] is Map
-        ? PartyRecordDto.fromJson(Map<String, dynamic>.from(json['partyDataManagementInstanceRecord'] as Map))
-        : null,
-  );
+  factory PartyAuthenticationOutputDto.fromJson(Map<String, dynamic> json) =>
+      PartyAuthenticationOutputDto(
+        crReferenceId: json['crReferenceId']?.toString(),
+        accessToken: json['accessToken']?.toString(),
+        tokenType: json['tokenType']?.toString(),
+        expiresAt: json['expiresAt']?.toString(),
+        record: json['partyDataManagementInstanceRecord'] is Map
+            ? PartyRecordDto.fromJson(
+                Map<String, dynamic>.from(
+                  json['partyDataManagementInstanceRecord'] as Map,
+                ),
+              )
+            : null,
+      );
 }

@@ -1,4 +1,6 @@
-/// Implementa el acceso local de session store para persistencia o servicios del dispositivo.
+/// Almacena y administra los datos de la sesión del usuario (token, ID, rol) de forma segura.
+library;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:reciclatru/model/session/session.dart';
@@ -16,7 +18,7 @@ class SessionStore extends ChangeNotifier {
 
   /// Permite sustituir el almacenamiento por uno falso en pruebas.
   SessionStore({FlutterSecureStorage storage = const FlutterSecureStorage()})
-      : _storage = storage;
+    : _storage = storage;
 
   Session? _session;
   Session? get currentSession => _session;
@@ -25,13 +27,19 @@ class SessionStore extends ChangeNotifier {
   SignOutReason? _lastSignOut;
   SignOutReason? get lastSignOut => _lastSignOut;
 
+  /// Restaura la sesión únicamente cuando tiene usuario, token y rol válidos.
   Future<Session?> loadSession() async {
-    // Se recuperan los tres valores que conforman la sesión de Kotlin.
+    // Se recuperan los tres valores de la sesion.
     final id = await _storage.read(key: _idKey);
     final token = await _storage.read(key: _tokenKey);
     final role = await _storage.read(key: _roleKey);
     final parsedRole = UserRole.fromApiValue(role);
-    _session = id != null && id.isNotEmpty && token != null && token.isNotEmpty && parsedRole != null
+    _session =
+        id != null &&
+            id.isNotEmpty &&
+            token != null &&
+            token.isNotEmpty &&
+            parsedRole != null
         ? Session(userId: id, token: token, role: parsedRole)
         : null;
     _needsProfile = null; // Al reiniciar, Kotlin envía a Home.
@@ -39,6 +47,7 @@ class SessionStore extends ChangeNotifier {
     return _session;
   }
 
+  /// Guarda las credenciales antes de notificar el ingreso.
   Future<void> save(Session session, {bool needsProfile = false}) async {
     // La sesión se persiste en almacenamiento cifrado, incluyendo el token.
     await _storage.write(key: _idKey, value: session.userId);
@@ -50,6 +59,7 @@ class SessionStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Elimina las credenciales y notifica el motivo de salida.
   Future<void> clear([SignOutReason reason = SignOutReason.logout]) async {
     // El cierre de sesión elimina las mismas claves que se guardaron al ingresar.
     await _storage.delete(key: _idKey);

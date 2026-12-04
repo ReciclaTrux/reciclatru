@@ -1,23 +1,27 @@
-/// Coordina las acciones y el estado de health view model siguiendo el ViewModel equivalente de Kotlin.
+/// Ejecuta y permite reintentar la comprobación de salud del backend.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/remote/network_exception.dart';
+import '../../di/health_module.dart';
+import 'health_ui_state.dart';
 
-import 'package:reciclatru/di/health_module.dart';
-import 'package:reciclatru/data/remote/api/health/health_api.dart';
+final healthViewModelProvider = NotifierProvider<HealthViewModel, HealthUiState>(HealthViewModel.new);
 
-class HealthViewModel extends AsyncNotifier<HealthStatus> {
+class HealthViewModel extends Notifier<HealthUiState> {
   @override
-  Future<HealthStatus> build() => ref.read(healthApiProvider).check();
+  HealthUiState build() {
+    Future<void>.microtask(check);
+    return const HealthUiState();
+  }
 
-  Future<void> retry() async {
-    state = const AsyncLoading<HealthStatus>();
-    state = await AsyncValue.guard<HealthStatus>(
-      () => ref.read(healthApiProvider).check(),
-    );
+  void onRetry() => check();
+
+  Future<void> check() async {
+    state = state.copyWith(checking: true, clearError: true);
+    try {
+      final connected = await ref.read(checkBackendHealthUseCaseProvider).call();
+      state = state.copyWith(checking: false, connected: connected, error: connected ? null : 'Tuvimos un problema en el servidor. Inténtalo de nuevo en un momento.', clearError: connected);
+    } catch (error) {
+      state = state.copyWith(checking: false, connected: false, error: toUserMessage(error, fallback: 'Tuvimos un problema en el servidor. Inténtalo de nuevo en un momento.'));
+    }
   }
 }
-
-final backendStatusProvider =
-    AsyncNotifierProvider<HealthViewModel, HealthStatus>(
-      HealthViewModel.new,
-      retry: (retryCount, error) => null,
-    );

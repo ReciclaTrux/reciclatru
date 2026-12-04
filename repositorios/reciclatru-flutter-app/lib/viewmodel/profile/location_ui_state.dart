@@ -28,31 +28,44 @@ class LocationUiState {
 
   /// Paso que la pantalla está mostrando.
   final LocationStep step;
+
   /// Centro original del mapa para el primer render.
   final GeoPoint initialCenter;
+
   /// Punto seleccionado en el mapa.
   final GeoPoint? center;
+
   /// Indica si el dispositivo tiene servicio de geocodificación disponible.
   final bool geocodingAvailable;
+
   /// Indicador mientras se obtienen sugerencias.
   final bool searching;
+
   /// Sugerencias de direcciones devueltas por la búsqueda.
   final List<AddressSuggestion> suggestions;
+
   /// Mensaje de error de búsqueda.
   final String? searchError;
+
   /// Indicador de resolución de dirección del punto.
   final bool resolvingAddress;
+
   /// Dirección que se puede corregir antes de guardar.
   final String address;
+
   /// Distrito que se puede corregir antes de guardar.
   final String district;
+
   /// Errores de los campos de dirección.
   final String? addressError;
   final String? districtError;
+
   /// Indicador de guardado remoto.
   final bool saving;
+
   /// Error devuelto al guardar.
   final String? saveError;
+
   /// Ubicación confirmada por la API.
   final PickupAddress? savedLocation;
 
@@ -80,15 +93,25 @@ class LocationUiState {
     geocodingAvailable: geocodingAvailable ?? this.geocodingAvailable,
     searching: searching ?? this.searching,
     suggestions: suggestions ?? this.suggestions,
-    searchError: identical(searchError, _unchanged) ? this.searchError : searchError as String?,
+    searchError: identical(searchError, _unchanged)
+        ? this.searchError
+        : searchError as String?,
     resolvingAddress: resolvingAddress ?? this.resolvingAddress,
     address: address ?? this.address,
     district: district ?? this.district,
-    addressError: identical(addressError, _unchanged) ? this.addressError : addressError as String?,
-    districtError: identical(districtError, _unchanged) ? this.districtError : districtError as String?,
+    addressError: identical(addressError, _unchanged)
+        ? this.addressError
+        : addressError as String?,
+    districtError: identical(districtError, _unchanged)
+        ? this.districtError
+        : districtError as String?,
     saving: saving ?? this.saving,
-    saveError: identical(saveError, _unchanged) ? this.saveError : saveError as String?,
-    savedLocation: identical(savedLocation, _unchanged) ? this.savedLocation : savedLocation as PickupAddress?,
+    saveError: identical(saveError, _unchanged)
+        ? this.saveError
+        : saveError as String?,
+    savedLocation: identical(savedLocation, _unchanged)
+        ? this.savedLocation
+        : savedLocation as PickupAddress?,
   );
 }
 

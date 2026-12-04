@@ -816,6 +816,11 @@ String _badgeVariantLabel(RtBadgeVariant variant) => switch (variant) {
   RtBadgeVariant.brand => 'Marca',
   RtBadgeVariant.neutral => 'Neutra',
   RtBadgeVariant.count => 'Contador',
+  RtBadgeVariant.chosen => 'Elegido',
+  RtBadgeVariant.pending => 'Pendiente',
+  RtBadgeVariant.confirmed => 'Confirmado',
+  RtBadgeVariant.collected => 'Recolectado',
+  RtBadgeVariant.cancelled => 'Cancelado',
 };
 
 IconData? _iconByLabel(String label) => switch (label) {

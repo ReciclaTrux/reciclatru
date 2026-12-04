@@ -9,6 +9,8 @@ class SearchAddressUseCase {
   bool get isAvailable => _repository.isAvailable;
   Future<GeoPoint?> call(String query) {
     final value = query.trim();
-    return value.isEmpty ? Future.value(null) : _repository.searchAddress(value);
+    return value.isEmpty
+        ? Future.value(null)
+        : _repository.searchAddress(value);
   }
 }

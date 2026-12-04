@@ -51,44 +51,45 @@ NetworkException toNetworkException(Object error) {
   if (status != null) {
     return switch (status) {
       401 => NetworkException(
-          kind: NetworkErrorKind.unauthorized,
-          message: 'Tu sesión venció. Vuelve a ingresar.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.unauthorized,
+        message: 'Tu sesión venció. Vuelve a ingresar.',
+        statusCode: status,
+        code: code,
+      ),
       403 => NetworkException(
-          kind: NetworkErrorKind.forbidden,
-          message: 'No tienes permiso para hacer esto.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.forbidden,
+        message: 'No tienes permiso para hacer esto.',
+        statusCode: status,
+        code: code,
+      ),
       404 => NetworkException(
-          kind: NetworkErrorKind.notFound,
-          message: 'No encontramos la información que buscabas.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.notFound,
+        message: 'No encontramos la información que buscabas.',
+        statusCode: status,
+        code: code,
+      ),
       409 => NetworkException(
-          kind: NetworkErrorKind.conflict,
-          message: 'Ese dato ya está en uso. Revisa e inténtalo de nuevo.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.conflict,
+        message: 'Ese dato ya está en uso. Revisa e inténtalo de nuevo.',
+        statusCode: status,
+        code: code,
+      ),
       >= 500 => NetworkException(
-          kind: NetworkErrorKind.server,
-          message: 'Tuvimos un problema en el servidor. Inténtalo de nuevo en un momento.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.server,
+        message: 'Tuvimos un problema en el servidor. Inténtalo de nuevo en un momento.',
+        statusCode: status,
+        code: code,
+      ),
       _ => NetworkException(
-          kind: NetworkErrorKind.unknown,
-          message: 'No pudimos completar la operación. Inténtalo de nuevo.',
-          statusCode: status,
-          code: code,
-        ),
+        kind: NetworkErrorKind.unknown,
+        message: 'No pudimos completar la operación. Inténtalo de nuevo.',
+        statusCode: status,
+        code: code,
+      ),
     };
   }
-  final timeout = error.type == DioExceptionType.connectionTimeout ||
+  final timeout =
+      error.type == DioExceptionType.connectionTimeout ||
       error.type == DioExceptionType.receiveTimeout ||
       error.type == DioExceptionType.sendTimeout ||
       error.type == DioExceptionType.transformTimeout;
@@ -111,10 +112,14 @@ NetworkException toNetworkException(Object error) {
 }
 
 /// Mensaje localizado para presentar errores de la API al usuario.
-String toUserMessage(Object error, {String fallback = 'No pudimos completar la operación. Inténtalo de nuevo.'}) {
+String toUserMessage(
+  Object error, {
+  String fallback = 'No pudimos completar la operación. Inténtalo de nuevo.',
+}) {
   if (error is NetworkException) return error.message;
   if (error is DioException) return toNetworkException(error).message;
-  if (error is FormatException && error.message.isNotEmpty) return error.message;
+  if (error is FormatException && error.message.isNotEmpty)
+    return error.message;
   return fallback;
 }
 

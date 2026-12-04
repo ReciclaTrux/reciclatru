@@ -27,7 +27,10 @@ class RtEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: RtSpacing.s5, vertical: RtSpacing.s7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: RtSpacing.s5,
+        vertical: RtSpacing.s7,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -38,9 +41,17 @@ class RtEmptyState extends StatelessWidget {
             child: Icon(icon, size: 36, color: colors.onPrimaryContainer),
           ),
           const SizedBox(height: RtSpacing.s4),
-          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: RtSpacing.s2),
-          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: RtSpacing.s4),
             RtButton(text: actionLabel!, onClick: onAction!, icon: actionIcon),

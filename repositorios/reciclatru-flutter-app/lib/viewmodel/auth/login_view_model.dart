@@ -3,17 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/remote/network_exception.dart';
 import '../../di/auth_module.dart';
+import '../../di/database_module.dart';
 import '../../model/session/session.dart';
 import 'login_ui_state.dart';
 
 /// Valida el ingreso y ejecuta LoginUseCase como el ViewModel Kotlin.
-final loginViewModelProvider = NotifierProvider.autoDispose<LoginViewModel, LoginUiState>(
-  LoginViewModel.new,
-);
+final loginViewModelProvider =
+    NotifierProvider.autoDispose<LoginViewModel, LoginUiState>(
+      LoginViewModel.new,
+    );
 
 class LoginViewModel extends Notifier<LoginUiState> {
   @override
-  LoginUiState build() => const LoginUiState();
+  LoginUiState build() {
+    Future<void>.microtask(() async {
+      final email = await ref.read(lastEmailStoreProvider).getLastEmail();
+      if (email != null && email.isNotEmpty && state.email.isEmpty) {
+        state = state.copyWith(email: email);
+      }
+    });
+    return const LoginUiState();
+  }
 
   /// Actualiza correo y limpia los mensajes asociados al intento previo.
   void onEmailChange(String value) => state = state.copyWith(
@@ -30,9 +40,8 @@ class LoginViewModel extends Notifier<LoginUiState> {
   );
 
   /// Alterna la visibilidad del campo sin modificar su valor.
-  void onTogglePasswordVisibility() => state = state.copyWith(
-    passwordVisible: !state.passwordVisible,
-  );
+  void onTogglePasswordVisibility() =>
+      state = state.copyWith(passwordVisible: !state.passwordVisible);
 
   /// Valida los campos localmente y luego envía las credenciales al caso de uso.
   Future<void> onSubmit() async {
@@ -41,8 +50,8 @@ class LoginViewModel extends Notifier<LoginUiState> {
     final emailError = email.isEmpty
         ? 'Ingresa tu correo electrónico.'
         : !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
-            ? 'Ingresa un correo válido.'
-            : null;
+        ? 'Ingresa un correo válido.'
+        : null;
     final passwordError = state.password.isEmpty
         ? 'Ingresa tu contraseña.'
         : null;
@@ -68,12 +77,13 @@ class LoginViewModel extends Notifier<LoginUiState> {
       );
     } catch (error) {
       final network = error is NetworkException ? error : null;
-      final message = network?.kind == NetworkErrorKind.unauthorized ||
+      final message =
+          network?.kind == NetworkErrorKind.unauthorized ||
               network?.statusCode == 400
           ? 'Correo o contraseña incorrectos.'
           : network?.statusCode == 429
-              ? 'Hiciste muchos intentos. Espera un momento e inténtalo de nuevo.'
-              : toUserMessage(error);
+          ? 'Hiciste muchos intentos. Espera un momento e inténtalo de nuevo.'
+          : toUserMessage(error);
       state = state.copyWith(submitting: false, generalError: message);
     }
   }

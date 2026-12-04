@@ -1,4 +1,6 @@
 /// Consulta la ubicación del teléfono sin guardar las coordenadas en la app.
+library;
+
 import 'dart:async';
 
 import 'package:geolocator/geolocator.dart';
@@ -6,8 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../domain/repository/explore/device_location_provider.dart';
 import '../../../model/explore/available_order.dart';
 
-/// Equivalente Flutter de FusedDeviceLocationProvider.kt.
-/// Solo consulta la ubicación durante la búsqueda; no la persiste.
+/// Proveedor de ubicación basado en los servicios del dispositivo.
 class FusedDeviceLocationProvider implements DeviceLocationProvider {
   @override
   Future<GeoPoint?> currentLocation() async {
@@ -22,7 +23,9 @@ class FusedDeviceLocationProvider implements DeviceLocationProvider {
 
       // La ubicación solo calcula la distancia; si demora, usamos la última conocida.
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+        ),
       ).timeout(const Duration(seconds: 15));
       return _toGeoPoint(position);
     } on TimeoutException {
@@ -40,8 +43,9 @@ class FusedDeviceLocationProvider implements DeviceLocationProvider {
   /// Usa la posición guardada por el dispositivo cuando no obtiene una actual.
   Future<GeoPoint?> _lastKnownLocation() async {
     try {
-      final position = await Geolocator.getLastKnownPosition()
-          .timeout(const Duration(seconds: 3));
+      final position = await Geolocator.getLastKnownPosition().timeout(
+        const Duration(seconds: 3),
+      );
       return position == null ? null : _toGeoPoint(position);
     } catch (_) {
       return null;
@@ -49,8 +53,6 @@ class FusedDeviceLocationProvider implements DeviceLocationProvider {
   }
 
   /// Convierte la posición de Geolocator al modelo compartido por la exploración.
-  GeoPoint _toGeoPoint(Position position) => GeoPoint(
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
+  GeoPoint _toGeoPoint(Position position) =>
+      GeoPoint(latitude: position.latitude, longitude: position.longitude);
 }

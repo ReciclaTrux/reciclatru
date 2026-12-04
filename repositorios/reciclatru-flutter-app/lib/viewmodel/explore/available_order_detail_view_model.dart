@@ -9,10 +9,14 @@ import 'available_order_detail_ui_state.dart';
 
 /// Provider del estado del detalle de pedido del reciclador.
 final availableOrderDetailViewModelProvider =
-    NotifierProvider.autoDispose<AvailableOrderDetailViewModel, AvailableOrderDetailUiState>(AvailableOrderDetailViewModel.new);
+    NotifierProvider.autoDispose<
+      AvailableOrderDetailViewModel,
+      AvailableOrderDetailUiState
+    >(AvailableOrderDetailViewModel.new);
 
 /// Carga el detalle con ubicación opcional y coordina la aceptación del pedido.
-class AvailableOrderDetailViewModel extends Notifier<AvailableOrderDetailUiState> {
+class AvailableOrderDetailViewModel
+    extends Notifier<AvailableOrderDetailUiState> {
   String _orderId = '';
   GeoPoint? _location;
 
@@ -33,7 +37,11 @@ class AvailableOrderDetailViewModel extends Notifier<AvailableOrderDetailUiState
   /// Abre la confirmación solo si todavía se puede aceptar el pedido.
   void onAcceptClick() {
     final order = state.order;
-    if (state.accepting || state.confirmDialogVisible || order == null || order.alreadyAccepted) return;
+    if (state.accepting ||
+        state.confirmDialogVisible ||
+        order == null ||
+        order.alreadyAccepted)
+      return;
     state = state.copyWith(confirmDialogVisible: true);
   }
 
@@ -48,13 +56,25 @@ class AvailableOrderDetailViewModel extends Notifier<AvailableOrderDetailUiState
     state = state.copyWith(accepting: true, message: null);
     try {
       final order = await ref.read(acceptOrderUseCaseProvider)(_orderId);
-      state = state.copyWith(accepting: false, confirmDialogVisible: false, order: order);
+      state = state.copyWith(
+        accepting: false,
+        confirmDialogVisible: false,
+        order: order,
+      );
     } catch (error) {
       final code = error is NetworkException ? error.code : null;
       if (code == 'ORDER_NOT_AVAILABLE') {
-        state = state.copyWith(accepting: false, confirmDialogVisible: false, unavailable: true);
+        state = state.copyWith(
+          accepting: false,
+          confirmDialogVisible: false,
+          unavailable: true,
+        );
       } else if (code == 'PROFILE_INCOMPLETE') {
-        state = state.copyWith(accepting: false, confirmDialogVisible: false, profileIncomplete: true);
+        state = state.copyWith(
+          accepting: false,
+          confirmDialogVisible: false,
+          profileIncomplete: true,
+        );
       } else {
         state = state.copyWith(
           accepting: false,
@@ -66,7 +86,8 @@ class AvailableOrderDetailViewModel extends Notifier<AvailableOrderDetailUiState
   }
 
   /// Cierra el aviso que explica que falta completar el perfil.
-  void onProfileDialogDismissed() => state = state.copyWith(profileIncomplete: false);
+  void onProfileDialogDismissed() =>
+      state = state.copyWith(profileIncomplete: false);
 
   /// Limpia el mensaje después de que la vista lo presenta.
   void onMessageShown() => state = state.copyWith(message: null);
@@ -75,9 +96,14 @@ class AvailableOrderDetailViewModel extends Notifier<AvailableOrderDetailUiState
   Future<void> _load() async {
     state = state.copyWith(loading: true, loadError: null, unavailable: false);
     try {
-      final currentPoint = await ref.read(deviceLocationProvider).currentLocation();
+      final currentPoint = await ref
+          .read(deviceLocationProvider)
+          .currentLocation();
       _location = currentPoint;
-      final order = await ref.read(getAvailableOrderDetailUseCaseProvider)(_orderId, _location);
+      final order = await ref.read(getAvailableOrderDetailUseCaseProvider)(
+        _orderId,
+        _location,
+      );
       state = state.copyWith(loading: false, order: order);
     } catch (error) {
       if (error is NetworkException && error.code == 'ORDER_NOT_AVAILABLE') {

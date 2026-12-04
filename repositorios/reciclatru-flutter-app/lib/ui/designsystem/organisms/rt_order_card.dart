@@ -1,12 +1,17 @@
 /// Define el componente reutilizable rt order card del sistema visual compartido por las pantallas.
 import 'package:flutter/material.dart';
+import '../molecules/rt_meta_row.dart';
 
 import '../atoms/rt_status_chip.dart';
 import '../atoms/rt_photo_thumb.dart';
 
 /// Pie opcional con información del reciclador o las aceptaciones.
 class RtOrderCardFooter {
-  const RtOrderCardFooter({required this.icon, required this.text, this.actionLabel});
+  const RtOrderCardFooter({
+    required this.icon,
+    required this.text,
+    this.actionLabel,
+  });
   final IconData icon;
   final String text;
   final String? actionLabel;
@@ -34,26 +39,52 @@ class RtOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    elevation: 0,
+    color: Theme.of(context).colorScheme.surface,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
     child: InkWell(
       onTap: onClick,
       borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            RtPhotoThumb(model: thumbnail, size: 56),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
-              Text('$items · $weight'),
-            ])),
-            RtStatusChip(status: status),
-          ]),
-          if (footer != null) ...[
-            const Divider(height: 20),
-            Row(children: [Icon(footer!.icon), const SizedBox(width: 8), Expanded(child: Text(footer!.text)), if (footer!.actionLabel != null) Text(footer!.actionLabel!)]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                RtPhotoThumb(model: thumbnail, size: 56),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      RtMetaRow(items: [RtMeta(Icons.inventory_2, items), RtMeta(Icons.scale, weight)]),
+                    ],
+                  ),
+                ),
+                RtStatusChip(status: status),
+              ],
+            ),
+            if (footer != null) ...[
+              const Divider(height: 20),
+              Row(
+                children: [
+                  Icon(footer!.icon, size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(footer!.text)),
+                  if (footer!.actionLabel != null) Text(footer!.actionLabel!),
+                  const Icon(Icons.chevron_right, size: 20),
+                ],
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     ),
   );

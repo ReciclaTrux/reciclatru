@@ -6,8 +6,6 @@ import 'package:reciclatru/ui/designsystem/atoms/rt_button.dart';
 import 'package:reciclatru/ui/designsystem/atoms/rt_text_field.dart';
 import 'package:reciclatru/ui/designsystem/theme/rt_colors.dart';
 import 'package:reciclatru/ui/designsystem/theme/rt_theme.dart';
-import 'package:reciclatru/data/remote/api/health/health_api.dart';
-import 'package:reciclatru/di/health_module.dart';
 import 'package:reciclatru/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,12 +16,7 @@ void main() {
   });
 
   testWidgets('la app arranca con el tema del sistema', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [healthApiProvider.overrideWithValue(_OkHealthApi())],
-        child: const ReciclaTruApp(),
-      ),
-    );
+    await tester.pumpWidget(const ProviderScope(child: ReciclaTruApp()));
 
     expect(find.text('Hola de nuevo'), findsOneWidget);
     expect(find.byKey(const Key('input_correo')), findsOneWidget);
@@ -34,8 +27,8 @@ void main() {
   });
 
   testWidgets('RtAvatar usa las iniciales del nombre y apellido', (
-      tester,
-      ) async {
+    tester,
+  ) async {
     await tester.pumpWidget(_wrap(const RtAvatar(name: 'Juan Pérez')));
 
     expect(find.text('JP'), findsOneWidget);
@@ -72,15 +65,6 @@ void main() {
 
     expect(find.text('9/150'), findsOneWidget);
   });
-}
-
-class _OkHealthApi implements HealthApi {
-  @override
-  Future<HealthStatus> check() async => const HealthStatus(
-    statusCode: 200,
-    elapsed: Duration(milliseconds: 100),
-    status: 'UP',
-  );
 }
 
 Widget _wrap(Widget child) {

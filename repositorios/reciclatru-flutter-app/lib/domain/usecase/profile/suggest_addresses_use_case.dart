@@ -7,6 +7,8 @@ class SuggestAddressesUseCase {
   final GeocodingRepository _repository;
   Future<List<AddressSuggestion>> call(String query) {
     final value = query.trim();
-    return value.isEmpty ? Future.value(const []) : _repository.suggestAddresses(value);
+    return value.isEmpty
+        ? Future.value(const [])
+        : _repository.suggestAddresses(value);
   }
 }

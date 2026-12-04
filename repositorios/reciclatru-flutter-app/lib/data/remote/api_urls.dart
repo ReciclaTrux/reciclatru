@@ -1,41 +1,43 @@
-/// URL base de la API de ReciclaTru.
-///
-/// Se define al compilar, sin tocar el código:
-/// `flutter run --dart-define=API_BASE_URL=https://mi-api.onrender.com`
-///
-/// Valores típicos: `http://10.0.2.2:3000` (emulador Android contra la API en
-/// tu PC), `http://localhost:3000` (Edge/Windows) o la URL desplegada.
+import 'package:flutter/foundation.dart';
+
+// URL base del servidor de ReciclaTru.
+// Permite cambiar la dirección del servidor al compilar la aplicación.
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'https://reciclatru.onrender.com/api/v1',
 );
 
-/// Ruta del endpoint de salud de la API.
-const String apiHealthPath = String.fromEnvironment(
-  'API_HEALTH_PATH',
-  defaultValue: '/health',
-);
-
-/// Convierte rutas de imágenes de la API en direcciones que Image.network puede abrir.
-///
-/// Kotlin aplica la misma regla: conserva las URLs completas y añade el dominio
-/// de la API cuando el servidor responde solo con una ruta como `/uploads/foto.jpg`.
+// Convierte las rutas relativas de las imágenes en URL completas
+// para que puedan visualizarse correctamente en la aplicación.
 String toAbsoluteApiUrl(String value) {
-  final url = value.trim();
-  if (url.isEmpty || url.startsWith('http://') || url.startsWith('https://')) {
+  var url = value.trim();
+
+  if (url.isEmpty) return url;
+
+  // En Android emulador, redirigir localhost o 127.0.0.1 a 10.0.2.2
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    if (url.contains('://localhost')) {
+      url = url.replaceFirst('://localhost', '://10.0.2.2');
+    } else if (url.contains('://127.0.0.1')) {
+      url = url.replaceFirst('://127.0.0.1', '://10.0.2.2');
+    }
+  }
+
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
     return url;
   }
 
   final origin = Uri.parse(apiBaseUrl).origin;
+
   return '$origin${url.startsWith('/') ? url : '/$url'}';
 }
 
-/// Normaliza las fotos de un pedido antes de convertir el JSON en un modelo.
-///
-/// La API puede devolver una miniatura, una foto o varias fotos. Si una ruta no
-/// trae el dominio, se añade para que las tarjetas y galerías puedan cargarla.
+// Procesa las direcciones de las imágenes de una publicación,
+// incluyendo miniaturas, imágenes individuales y listas de fotografías,
+// conservando los demás datos del JSON recibido del servidor.
 Map<String, dynamic> withAbsoluteApiImageUrls(Map<String, dynamic> json) {
   final photos = json['photos'];
+
   return {
     ...json,
     if (json['thumbnailUrl'] != null)
@@ -45,7 +47,11 @@ Map<String, dynamic> withAbsoluteApiImageUrls(Map<String, dynamic> json) {
       'photos': photos.whereType<Map>().map((photo) {
         final item = Map<String, dynamic>.from(photo);
         final url = item['url'];
-        if (url != null) item['url'] = toAbsoluteApiUrl(url.toString());
+
+        if (url != null) {
+          item['url'] = toAbsoluteApiUrl(url.toString());
+        }
+
         return item;
       }).toList(),
   };

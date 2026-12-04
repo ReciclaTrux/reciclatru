@@ -7,5 +7,6 @@ import '../../../model/profile/pickup_location.dart';
 class DescribePointUseCase {
   const DescribePointUseCase(this._repository);
   final GeocodingRepository _repository;
-  Future<PickupAddress?> call(GeoPoint point) => _repository.describePoint(point);
+  Future<PickupAddress?> call(GeoPoint point) =>
+      _repository.describePoint(point);
 }

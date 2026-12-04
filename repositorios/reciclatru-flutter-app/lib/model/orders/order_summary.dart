@@ -28,26 +28,29 @@ class OrderSummary {
 
   // Esta función lee los datos del resumen entregados por el servidor.
   factory OrderSummary.fromJson(Map<String, dynamic> json) => OrderSummary(
-        id: json['id']?.toString() ?? '',
-        status: _parseOrderStatus(json['status']),
-        itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
-        totalWeightKg: (json['totalWeightKg'] as num?)?.toDouble() ?? 0,
-        acceptanceCount: (json['acceptanceCount'] as num?)?.toInt(),
-        chosenRecyclerName: json['chosenRecyclerName']?.toString(),
-        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
-        thumbnailUrl: json['thumbnailUrl']?.toString(),
-      );
+    id: json['id']?.toString() ?? '',
+    status: _parseOrderStatus(json['status']),
+    itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+    totalWeightKg: (json['totalWeightKg'] as num?)?.toDouble() ?? 0,
+    acceptanceCount: (json['acceptanceCount'] as num?)?.toInt(),
+    chosenRecyclerName: json['chosenRecyclerName']?.toString(),
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+    thumbnailUrl: json['thumbnailUrl']?.toString(),
+  );
 }
 
 // Esta clase guarda una página de resúmenes de pedidos para la lista paginada.
 class OrdersPage {
-  const OrdersPage({required this.items, this.nextCursor});
+  const OrdersPage({required this.items, this.nextCursor, this.savedAt});
   final List<OrderSummary> items;
   final String? nextCursor;
+  /// Indica que se está mostrando la última copia local al no haber conexión.
+  final DateTime? savedAt;
 }
 
 // Esta función traduce el estado textual enviado por el servidor al estado enum del resumen.
-OrderStatus _parseOrderStatus(Object? value) => switch (value?.toString().toUpperCase()) {
+OrderStatus _parseOrderStatus(Object? value) =>
+    switch (value?.toString().toUpperCase()) {
       'PENDING' => OrderStatus.pending,
       'CONFIRMED' => OrderStatus.confirmed,
       'COLLECTED' => OrderStatus.collected,

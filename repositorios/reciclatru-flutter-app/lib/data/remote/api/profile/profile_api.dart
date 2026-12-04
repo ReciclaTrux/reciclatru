@@ -1,4 +1,6 @@
-/// Declara las llamadas HTTP de profile api con los mismos endpoints que consume la app Kotlin.
+/// Cliente API para obtener y actualizar la información de perfil del usuario.
+library;
+
 import 'package:dio/dio.dart';
 
 import '../../dto/profile/party_profile_dtos.dart';
@@ -11,16 +13,32 @@ class ProfileApi {
 
   Future<PartyProfileOutputDto> getProfile() async {
     final response = await _dio.get('/party-data-management/me/retrieval');
-    return PartyProfileOutputDto.fromJson(Map<String, dynamic>.from(response.data as Map));
+    return PartyProfileOutputDto.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
   }
 
-  Future<PartyProfileOutputDto> updateProfile(ProfileUpdateRequestDto body) async {
-    final response = await _dio.put('/party-data-management/me/update', data: body.toJson());
-    return PartyProfileOutputDto.fromJson(Map<String, dynamic>.from(response.data as Map));
+  Future<PartyProfileOutputDto> updateProfile(
+    ProfileUpdateRequestDto body,
+  ) async {
+    final response = await _dio.put(
+      '/party-data-management/me/update',
+      data: body.toJson(),
+    );
+    return PartyProfileOutputDto.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
   }
 
-  Future<PartyProfileOutputDto> updatePickupPoint(PickupPointRequestDto body) async {
-    final response = await _dio.put('/location-data-management/me/pickup-point/update', data: body.toJson());
-    return PartyProfileOutputDto.fromJson(Map<String, dynamic>.from(response.data as Map));
+  Future<PartyProfileOutputDto> updatePickupPoint(
+    PickupPointRequestDto body,
+  ) async {
+    final response = await _dio.put(
+      '/location-data-management/me/pickup-point/update',
+      data: body.toJson(),
+    );
+    return PartyProfileOutputDto.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
   }
 }

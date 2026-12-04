@@ -6,7 +6,11 @@ import 'package:reciclatru/ui/designsystem/theme/rt_spacing.dart';
 
 /// Explica el uso de ubicación antes de que el sistema muestre su permiso.
 class RtLocationPrompt extends StatelessWidget {
-  const RtLocationPrompt({super.key, required this.onContinue, required this.onDismiss});
+  const RtLocationPrompt({
+    super.key,
+    required this.onContinue,
+    required this.onDismiss,
+  });
   final VoidCallback onContinue;
   final VoidCallback onDismiss;
 
@@ -28,15 +32,31 @@ class RtLocationPrompt extends StatelessWidget {
           CircleAvatar(
             radius: 36,
             backgroundColor: colors.primaryContainer,
-            child: Icon(Icons.near_me_rounded, size: 36, color: colors.onPrimaryContainer),
+            child: Icon(
+              Icons.near_me_rounded,
+              size: 36,
+              color: colors.onPrimaryContainer,
+            ),
           ),
           const SizedBox(height: RtSpacing.s3),
-          Text('Usamos tu ubicación solo para mostrar distancias', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Usamos tu ubicación solo para mostrar distancias',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: RtSpacing.s2),
-          Text('Así ves primero los pedidos más cercanos. No la guardamos ni la mostramos a los vecinos.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            'Así ves primero los pedidos más cercanos. No la guardamos ni la mostramos a los vecinos.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           const SizedBox(height: RtSpacing.s3),
           RtButton(text: 'Continuar', onClick: onContinue, fullWidth: true),
-          RtButton(text: 'Ahora no', onClick: onDismiss, variant: RtButtonVariant.text),
+          RtButton(
+            text: 'Ahora no',
+            onClick: onDismiss,
+            variant: RtButtonVariant.text,
+          ),
         ],
       ),
     );

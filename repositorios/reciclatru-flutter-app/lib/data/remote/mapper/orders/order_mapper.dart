@@ -1,6 +1,7 @@
-/// Transforma la respuesta de order mapper entre DTOs remotos y modelos de dominio.
+/// Mapeador de respuestas de la API de pedidos a los modelos de dominio.
+library;
+
 import '../../../../model/orders/order.dart';
-import '../../../../model/orders/order_summary.dart';
 import '../../api_urls.dart';
 import '../../dto/orders/order_dtos.dart';
 
@@ -8,4 +9,4 @@ import '../../dto/orders/order_dtos.dart';
 Order mapOrder(ServicingOrderOutputDto dto) =>
     Order.fromRecord(withAbsoluteApiImageUrls(dto.record));
 OrdersPage mapOrderPage(ServicingOrderListOutputDto dto) =>
-    OrdersPage(items: dto.items, nextCursor: dto.nextCursor);
+    OrdersPage(items: dto.items, nextCursor: dto.nextCursor, savedAt: dto.savedAt);

@@ -45,7 +45,6 @@ class CreateOrderUiState {
     this.publishError,
     this.publishing = false,
     this.published = false,
-    this.publishedOrderId,
   });
   final List<OrderItemInput> items;
   final String totalWeightLabel;
@@ -57,7 +56,6 @@ class CreateOrderUiState {
   final String? publishError;
   final bool publishing;
   final bool published;
-  final String? publishedOrderId;
 
   CreateOrderUiState copyWith({
     List<OrderItemInput>? items,
@@ -73,18 +71,18 @@ class CreateOrderUiState {
     bool clearPublishError = false,
     bool? publishing,
     bool? published,
-    String? publishedOrderId,
   }) => CreateOrderUiState(
     items: items ?? this.items,
     totalWeightLabel: totalWeightLabel ?? this.totalWeightLabel,
     photos: photos ?? this.photos,
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
-    pickupAddress: clearPickupAddress ? null : pickupAddress ?? this.pickupAddress,
+    pickupAddress: clearPickupAddress
+        ? null
+        : pickupAddress ?? this.pickupAddress,
     profileIncomplete: profileIncomplete ?? this.profileIncomplete,
     itemsError: clearItemsError ? null : itemsError ?? this.itemsError,
     publishError: clearPublishError ? null : publishError ?? this.publishError,
     publishing: publishing ?? this.publishing,
     published: published ?? this.published,
-    publishedOrderId: publishedOrderId ?? this.publishedOrderId,
   );
 }

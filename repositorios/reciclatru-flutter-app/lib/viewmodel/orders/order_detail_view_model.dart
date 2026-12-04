@@ -9,7 +9,10 @@ import '../../model/orders/order_summary.dart';
 import 'order_detail_ui_state.dart';
 
 /// Coordina detalle, aceptaciones, selección de reciclador y cancelación.
-final orderDetailViewModelProvider = NotifierProvider.autoDispose<OrderDetailViewModel, OrderDetailUiState>(OrderDetailViewModel.new);
+final orderDetailViewModelProvider =
+    NotifierProvider.autoDispose<OrderDetailViewModel, OrderDetailUiState>(
+      OrderDetailViewModel.new,
+    );
 
 class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
   String _orderId = '';
@@ -42,11 +45,35 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
   }
 
   void onCancelClick() {
-    if (state.order?.canCancel == true) state = state.copyWith(cancelDialogVisible: true);
+    if (state.order?.canCancel == true)
+      state = state.copyWith(cancelDialogVisible: true);
   }
 
   void onCancelDismissed() {
     if (!state.cancelling) state = state.copyWith(cancelDialogVisible: false);
+  }
+
+  void onCollectClick() {
+    if (!state.collecting && state.order?.canMarkCollected == true) {
+      state = state.copyWith(collectDialogVisible: true);
+    }
+  }
+
+  void onCollectDismissed() {
+    if (!state.collecting) state = state.copyWith(collectDialogVisible: false);
+  }
+
+  Future<void> onCollectConfirmed() async {
+    if (state.collecting || state.order?.canMarkCollected != true) return;
+    state = state.copyWith(collecting: true);
+    try {
+      final order = await ref.read(markOrderCollectedUseCaseProvider).call(_orderId);
+      state = state.copyWith(collecting: false, collectDialogVisible: false, order: order, message: 'Pedido recolectado');
+    } catch (error) {
+      final notConfirmed = error is NetworkException && error.code == 'ORDER_NOT_CONFIRMED';
+      state = state.copyWith(collecting: false, collectDialogVisible: false, message: notConfirmed ? 'Este pedido ya no está confirmado.' : toUserMessage(error));
+      if (notConfirmed) await onRefresh();
+    }
   }
 
   Future<void> onCancelConfirmed() async {
@@ -54,13 +81,21 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
     state = state.copyWith(cancelling: true);
     try {
       final order = await ref.read(cancelOrderUseCaseProvider).call(_orderId);
-      state = state.copyWith(cancelling: false, cancelDialogVisible: false, order: order, message: 'Pedido cancelado');
-    } catch (error) {
-      final notCancellable = error is NetworkException && error.code == 'ORDER_NOT_CANCELLABLE';
       state = state.copyWith(
         cancelling: false,
         cancelDialogVisible: false,
-        message: notCancellable ? 'Este pedido ya no se puede cancelar.' : toUserMessage(error),
+        order: order,
+        message: 'Pedido cancelado',
+      );
+    } catch (error) {
+      final notCancellable =
+          error is NetworkException && error.code == 'ORDER_NOT_CANCELLABLE';
+      state = state.copyWith(
+        cancelling: false,
+        cancelDialogVisible: false,
+        message: notCancellable
+            ? 'Este pedido ya no se puede cancelar.'
+            : toUserMessage(error),
       );
       if (notCancellable) await onRefresh();
     }
@@ -74,7 +109,9 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
 
   void onChooseClick(OrderAcceptance acceptance) {
     if (state.choosing || state.recyclerToChoose != null) return;
-    if (state.order?.status != OrderStatus.pending || acceptance.status != AcceptanceStatus.accepted) return;
+    if (state.order?.status != OrderStatus.pending ||
+        acceptance.status != AcceptanceStatus.accepted)
+      return;
     state = state.copyWith(recyclerToChoose: acceptance);
   }
 
@@ -87,7 +124,9 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
     if (target == null || state.choosing) return;
     state = state.copyWith(choosing: true);
     try {
-      final order = await ref.read(chooseRecyclerUseCaseProvider).call(_orderId, target.id);
+      final order = await ref
+          .read(chooseRecyclerUseCaseProvider)
+          .call(_orderId, target.id);
       state = state.copyWith(
         choosing: false,
         clearRecyclerToChoose: true,
@@ -97,11 +136,14 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
         message: 'Elegiste a ${target.fullName.split(' ').first}',
       );
     } catch (error) {
-      final notPending = error is NetworkException && error.code == 'ORDER_NOT_PENDING';
+      final notPending =
+          error is NetworkException && error.code == 'ORDER_NOT_PENDING';
       state = state.copyWith(
         choosing: false,
         clearRecyclerToChoose: true,
-        message: notPending ? 'Este pedido ya no está pendiente.' : toUserMessage(error),
+        message: notPending
+            ? 'Este pedido ya no está pendiente.'
+            : toUserMessage(error),
       );
       if (notPending) await onRefresh();
     }
@@ -112,7 +154,9 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
     final photos = store.get(_orderId);
     if (state.uploadingPhotos || photos.isEmpty) return;
     state = state.copyWith(uploadingPhotos: true);
-    final failed = await ref.read(uploadOrderPhotosUseCaseProvider).call(_orderId, photos);
+    final failed = await ref
+        .read(uploadOrderPhotosUseCaseProvider)
+        .call(_orderId, photos);
     Order? order = state.order;
     try {
       order = await ref.read(getOrderUseCaseProvider).call(_orderId);
@@ -123,7 +167,9 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
       uploadingPhotos: false,
       pendingPhotoCount: failed,
       order: order,
-      message: failed == 0 ? 'Fotos subidas' : 'No pudimos subir las fotos. Inténtalo de nuevo.',
+      message: failed == 0
+          ? 'Fotos subidas'
+          : 'No pudimos subir las fotos. Inténtalo de nuevo.',
     );
   }
 
@@ -131,12 +177,17 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
 
   Future<void> _refreshAcceptances(Order order) async {
     if (order.status != OrderStatus.pending) {
-      state = state.copyWith(acceptances: const [], clearAcceptancesError: true);
+      state = state.copyWith(
+        acceptances: const [],
+        clearAcceptancesError: true,
+      );
       return;
     }
     state = state.copyWith(acceptancesLoading: state.acceptances.isEmpty);
     try {
-      final rows = await ref.read(getOrderAcceptancesUseCaseProvider).call(_orderId);
+      final rows = await ref
+          .read(getOrderAcceptancesUseCaseProvider)
+          .call(_orderId);
       state = state.copyWith(acceptances: rows, clearAcceptancesError: true);
     } catch (error) {
       final message = toUserMessage(error);
@@ -157,7 +208,10 @@ class OrderDetailViewModel extends Notifier<OrderDetailUiState> {
       state = state.copyWith(
         loading: false,
         order: order,
-        pendingPhotoCount: ref.read(pendingPhotosStoreProvider).get(_orderId).length,
+        pendingPhotoCount: ref
+            .read(pendingPhotosStoreProvider)
+            .get(_orderId)
+            .length,
       );
       if (order != null) await _refreshAcceptances(order);
     } catch (error) {

@@ -6,6 +6,13 @@ import '../../../model/profile/user_profile.dart';
 class UpdateProfileUseCase {
   const UpdateProfileUseCase(this._repository);
   final UserProfileRepository _repository;
-  Future<UserProfile> call({required String fullName, required String phone, required String? reference}) =>
-      _repository.updateProfile(fullName: fullName, phone: phone, reference: reference);
+  Future<UserProfile> call({
+    required String fullName,
+    required String phone,
+    required String? reference,
+  }) => _repository.updateProfile(
+    fullName: fullName,
+    phone: phone,
+    reference: reference,
+  );
 }

@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../di/auth_module.dart';
 
 /// Ejecuta el cierre local de sesión definido por `LogoutViewModel.kt`.
-final logoutViewModelProvider = Provider<LogoutViewModel>((ref) => LogoutViewModel(ref));
+final logoutViewModelProvider = Provider<LogoutViewModel>(
+  (ref) => LogoutViewModel(ref),
+);
 
 class LogoutViewModel {
   const LogoutViewModel(this._ref);

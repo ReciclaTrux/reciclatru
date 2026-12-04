@@ -8,6 +8,7 @@ abstract interface class OrdersRepository {
   Future<Order> createOrder(List<OrderItem> items);
   Future<Order> updateOrder(String id, List<OrderItem> items);
   Future<Order> cancelOrder(String id);
+  Future<Order> markCollected(String id);
   Future<List<OrderAcceptance>> getAcceptances(String id);
   Future<Order> chooseRecycler(String id, String acceptanceId);
   Future<OrderPhoto> uploadPhoto(String orderId, String filePath);

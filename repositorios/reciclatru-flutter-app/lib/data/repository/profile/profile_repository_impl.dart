@@ -1,4 +1,5 @@
-/// Implementa el repositorio profile repository impl conectando los contratos del dominio con sus fuentes de datos.
+/// Implementación del repositorio de perfil para guardar el punto de recojo.
+library;
 
 import '../../../domain/repository/profile/profile_repository.dart';
 import '../../../model/profile/pickup_location.dart';
@@ -14,16 +15,21 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
   @override
   Future<PickupLocation> savePickupLocation(PickupLocation location) async {
-    final response = await apiCall(() => _api.updatePickupPoint(PickupPointRequestDto(
-      latitude: location.point.latitude,
-      longitude: location.point.longitude,
-      address: location.address,
-      district: location.district,
-    )));
+    final response = await apiCall(
+      () => _api.updatePickupPoint(
+        PickupPointRequestDto(
+          latitude: location.point.latitude,
+          longitude: location.point.longitude,
+          address: location.address,
+          district: location.district,
+        ),
+      ),
+    );
     if (response.json['partyDataManagementInstanceRecord'] is! Map) {
-      throw const FormatException('El servidor no devolvió el perfil actualizado.');
+      throw const FormatException(
+        'El servidor no devolvió el perfil actualizado.',
+      );
     }
     return mapPickupLocation(response, fallback: location);
   }
 }
-

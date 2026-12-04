@@ -1,5 +1,6 @@
 /// Define el componente reutilizable rt item list editor del sistema visual compartido por las pantallas.
 import 'package:flutter/material.dart';
+
 import '../molecules/rt_item_row.dart';
 import '../atoms/rt_button.dart';
 import '../theme/rt_spacing.dart';
@@ -53,9 +54,8 @@ class RtItemListEditor extends StatelessWidget {
       children: [
         Text(
           'Materiales',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
         for (var index = 0; index < items.length; index++) ...[
           const SizedBox(height: RtSpacing.s3),
@@ -83,9 +83,8 @@ class RtItemListEditor extends StatelessWidget {
             ),
             Text(
               '${items.length} de $maxItems ítems',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -93,14 +92,17 @@ class RtItemListEditor extends StatelessWidget {
           const SizedBox(height: RtSpacing.s1),
           Row(
             children: [
-              Icon(Icons.error_rounded, size: RtSize.iconXs, color: colors.error),
+              Icon(
+                Icons.error_rounded,
+                size: RtSize.iconXs,
+                color: colors.error,
+              ),
               const SizedBox(width: RtSpacing.s1),
               Expanded(
                 child: Text(
                   error!,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: colors.error,
-                  ),
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(color: colors.error),
                 ),
               ),
             ],
@@ -121,9 +123,8 @@ class RtItemListEditor extends StatelessWidget {
             children: [
               Text(
                 'Peso total',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.onPrimaryContainer,
-                ),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: colors.onPrimaryContainer),
               ),
               Text(
                 totalWeight,

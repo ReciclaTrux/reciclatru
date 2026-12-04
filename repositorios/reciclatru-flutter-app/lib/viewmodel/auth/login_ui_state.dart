@@ -48,7 +48,9 @@ class LoginUiState {
     passwordVisible: passwordVisible ?? this.passwordVisible,
     sessionExpired: sessionExpired ?? this.sessionExpired,
     emailError: clearEmailError ? null : emailError ?? this.emailError,
-    passwordError: clearPasswordError ? null : passwordError ?? this.passwordError,
+    passwordError: clearPasswordError
+        ? null
+        : passwordError ?? this.passwordError,
     generalError: clearGeneralError ? null : generalError ?? this.generalError,
     submitting: submitting ?? this.submitting,
     loggedInRole: loggedInRole ?? this.loggedInRole,

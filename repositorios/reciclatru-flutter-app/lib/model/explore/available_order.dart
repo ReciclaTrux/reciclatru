@@ -29,15 +29,15 @@ class AvailableOrder {
 
   // Esta función convierte la respuesta recibida del servidor al modelo de datos que usa la pantalla.
   factory AvailableOrder.fromJson(Map<String, dynamic> json) => AvailableOrder(
-        id: json['id']?.toString() ?? '',
-        zone: json['zone']?.toString() ?? '',
-        itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
-        totalWeightKg: (json['totalWeightKg'] as num?)?.toDouble() ?? 0,
-        distanceKm: (json['approximateDistanceKm'] as num?)?.toDouble(),
-        alreadyAccepted: json['alreadyAccepted'] == true,
-        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
-        thumbnailUrl: json['thumbnailUrl']?.toString(),
-      );
+    id: json['id']?.toString() ?? '',
+    zone: json['zone']?.toString() ?? '',
+    itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+    totalWeightKg: (json['totalWeightKg'] as num?)?.toDouble() ?? 0,
+    distanceKm: (json['approximateDistanceKm'] as num?)?.toDouble(),
+    alreadyAccepted: json['alreadyAccepted'] == true,
+    createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+    thumbnailUrl: json['thumbnailUrl']?.toString(),
+  );
 }
 
 // Esta clase guarda una página de la lista de pedidos disponibles junto con la opción de cargar más.

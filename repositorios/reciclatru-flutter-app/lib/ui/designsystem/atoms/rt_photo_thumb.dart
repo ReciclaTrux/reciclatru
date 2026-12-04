@@ -1,6 +1,5 @@
-/// Define el componente reutilizable rt photo thumb del sistema visual compartido por las pantallas.
-import 'dart:io';
 import 'package:flutter/material.dart';
+import 'rt_order_photo.dart';
 import 'package:reciclatru/ui/designsystem/theme/rt_spacing.dart';
 
 /// Miniatura cuadrada de una foto; usa un ícono cuando no hay imagen y botón de quitar opcional.
@@ -11,9 +10,11 @@ class RtPhotoThumb extends StatelessWidget {
     this.size = 80,
     this.contentDescription,
     this.onRemove,
+    this.local = false,
   });
 
   final String? model;
+  final bool local;
   final double size;
   final String? contentDescription;
   final VoidCallback? onRemove;
@@ -21,7 +22,7 @@ class RtPhotoThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isUrl = model != null && (model!.startsWith('http://') || model!.startsWith('https://'));
+    final source = model?.trim();
 
     return SizedBox(
       width: size,
@@ -34,39 +35,11 @@ class RtPhotoThumb extends StatelessWidget {
               width: size,
               height: size,
               color: colors.surfaceContainerHighest,
-              child: model == null || model!.isEmpty
-                  ? Center(
-                      child: Icon(
-                        Icons.inventory_2_rounded,
-                        size: RtSize.iconMd,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    )
-                  : isUrl
-                      ? Image.network(
-                          model!,
-                          width: size,
-                          height: size,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        )
-                      : Image.file(
-                          File(model!),
-                          width: size,
-                          height: size,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
+              child: source == null || source.isEmpty
+                  ? Center(child: Icon(Icons.inventory_2_rounded,
+                      size: RtSize.iconMd, color: colors.onSurfaceVariant))
+                  : RtOrderPhoto(source: source, local: local,
+                      fit: BoxFit.cover, label: contentDescription),
             ),
           ),
           if (onRemove != null)

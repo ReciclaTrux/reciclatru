@@ -27,20 +27,39 @@ class RtAcceptanceCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     child: Padding(
       padding: const EdgeInsets.all(12),
-      child: Row(children: [
-        RtAvatar(name: name),
-        const SizedBox(width: 8),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(name, style: Theme.of(context).textTheme.titleSmall),
-          Text('${_groupPhone(phone)} · $acceptedAt', style: Theme.of(context).textTheme.bodySmall),
-        ])),
-        IconButton(tooltip: 'Llamar a $name', onPressed: onCall, icon: const Icon(Icons.call_rounded)),
-        if (onChoose != null)
-          FilledButton(
-            onPressed: choosing || !chooseEnabled ? null : onChoose,
-            child: choosing ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Elegir'),
+      child: Row(
+        children: [
+          RtAvatar(name: name),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  '${_groupPhone(phone)} · $acceptedAt',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
-      ]),
+          IconButton(
+            tooltip: 'Llamar a $name',
+            onPressed: onCall,
+            icon: const Icon(Icons.call_rounded),
+          ),
+          if (onChoose != null)
+            FilledButton(
+              onPressed: choosing || !chooseEnabled ? null : onChoose,
+              child: choosing
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Elegir'),
+            ),
+        ],
+      ),
     ),
   );
 

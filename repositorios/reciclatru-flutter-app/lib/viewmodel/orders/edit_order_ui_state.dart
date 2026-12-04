@@ -69,6 +69,8 @@ class EditOrderUiState {
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
     discardDialogVisible: discardDialogVisible ?? this.discardDialogVisible,
     finished: finished ?? this.finished,
-    finishMessage: clearFinishMessage ? null : finishMessage ?? this.finishMessage,
+    finishMessage: clearFinishMessage
+        ? null
+        : finishMessage ?? this.finishMessage,
   );
 }

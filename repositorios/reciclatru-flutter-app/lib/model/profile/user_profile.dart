@@ -27,12 +27,16 @@ class UserProfile {
   factory UserProfile.fromJson(Map<String, dynamic> response) {
     final raw = response['partyDataManagementInstanceRecord'];
     if (raw is! Map) {
-      throw const FormatException('No pudimos completar la operación. Inténtalo de nuevo.');
+      throw const FormatException(
+        'No pudimos completar la operación. Inténtalo de nuevo.',
+      );
     }
     final record = Map<String, dynamic>.from(raw);
     final role = record['role'];
     if (role != 'NEIGHBOR' && role != 'RECYCLER') {
-      throw const FormatException('No pudimos completar la operación. Inténtalo de nuevo.');
+      throw const FormatException(
+        'No pudimos completar la operación. Inténtalo de nuevo.',
+      );
     }
 
     PickupAddress? pickupAddress;
