@@ -22,6 +22,8 @@ class UserPreferencesStore @Inject constructor(
     @param:UserPreferences private val dataStore: DataStore<Preferences>,
 ) : LastEmailStore {
 
+    private val syncCache = java.util.concurrent.ConcurrentHashMap<String, Instant>()
+
     private val preferences: Flow<Preferences> = dataStore.data
         .catch { cause -> if (cause is IOException) emit(emptyPreferences()) else throw cause }
 
@@ -34,9 +36,10 @@ class UserPreferencesStore @Inject constructor(
     }
 
     suspend fun getLastSync(key: String): Instant? =
-        preferences.map { it[syncKey(key)] }.first()?.let(Instant::ofEpochMilli)
+        syncCache[key] ?: preferences.map { it[syncKey(key)] }.first()?.let(Instant::ofEpochMilli)
 
     suspend fun saveLastSync(key: String, time: Instant) {
+        syncCache[key] = time
         dataStore.edit { it[syncKey(key)] = time.toEpochMilli() }
     }
 

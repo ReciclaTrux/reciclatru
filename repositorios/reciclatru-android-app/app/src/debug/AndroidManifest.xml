@@ -10,6 +10,10 @@
             android:exported="true"
             android:label="@string/catalog_app_name"
             android:theme="@style/Theme.ReciclaTru" />
+        <activity
+            android:name=".HiltTestActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ReciclaTru" />
     </application>
 
 </manifest>
